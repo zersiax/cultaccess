@@ -366,20 +366,27 @@ internal static class Program
             combinedRadius: 0.75f, horizon: 1f);
 
         Assert(
-            OnboardingText.NextStep("Indoctrinate") ==
+            OnboardingText.NextStep("Indoctrinate", hasPendingRecruit: true) ==
             "Next step, indoctrinate your new follower",
             "the indoctrinate phase must name the pending follower step");
         Assert(
-            OnboardingText.NextStep("IndoctrinateBerriesAllowed") ==
-            OnboardingText.NextStep("Indoctrinate"),
+            OnboardingText.NextStep("IndoctrinateBerriesAllowed", hasPendingRecruit: true) ==
+            OnboardingText.NextStep("Indoctrinate", hasPendingRecruit: true),
             "the berries variant asks for the same player action");
+        Assert(
+            OnboardingText.NextStep("Indoctrinate").Length == 0 &&
+            OnboardingText.NextStep("IndoctrinateBerriesAllowed").Length == 0,
+            "the indoctrinate phases outlive the indoctrination; with nobody pending they must not keep asking");
         Assert(
             OnboardingText.NextStep("Shrine") == "Next step, build a Shrine",
             "the shrine phase must use the game's own structure name");
         Assert(
-            OnboardingText.NextStep("Shrine", hasPendingRecruit: true) ==
+            OnboardingText.NextStep("Shrine", hasPendingRecruit: true) == "Next step, build a Shrine",
+            "a pending recruit without its objective is not yet the platform beat");
+        Assert(
+            OnboardingText.NextStep("Shrine", hasPendingRecruit: true, recruitObjectiveActive: true) ==
             "Next step, go to the indoctrination platform and indoctrinate your new follower",
-            "a saved pending recruit must supersede the construction wording");
+            "a saved pending recruit with its objective must supersede the construction wording");
         Assert(
             OnboardingText.NextStep("Devotion") ==
             "Next step, command a follower to worship at the Shrine, then collect Devotion",

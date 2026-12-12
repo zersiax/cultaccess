@@ -109,10 +109,11 @@ namespace CultAccess.Status
         {
             var hasPendingRecruit = manager.Followers_Recruit != null &&
                                     manager.Followers_Recruit.Count > 0;
-            var isShrineRecruitObjective = hasPendingRecruit &&
-                                           ObjectiveManager.HasCustomObjectiveOfType(
-                                               Objectives.CustomQuestTypes.IndoctrinateNewRecruit);
-            return OnboardingText.NextStep(phase.ToString(), isShrineRecruitObjective);
+            var recruitObjectiveActive = hasPendingRecruit &&
+                                         ObjectiveManager.HasCustomObjectiveOfType(
+                                             Objectives.CustomQuestTypes.IndoctrinateNewRecruit);
+            return OnboardingText.NextStep(
+                phase.ToString(), hasPendingRecruit, recruitObjectiveActive);
         }
     }
 }
