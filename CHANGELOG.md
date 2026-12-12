@@ -12,6 +12,65 @@ on, each release states its own.
 
 ---
 
+## [0.3.1] — 2026-12-12
+
+0.3.0 was never published. This is it after its first launch on the updated game: the gaps
+noted in a public player's 0.2.2 log and in the 0.2.9 log, Florian's report of the settings tab
+keys, and a 0.3.0 regression the launch exposed. Game version tested against: **Cult of the
+Lamb 1.5.26.1060** (Steam), loaded and patched (134 methods, no failures) on 2026-12-12; the
+fixes below are built and unit-tested but not yet heard in game.
+
+### Added
+
+- **Achievements read.** Each tile reads its name, whether it is unlocked, its place in its
+  group and its description, using the game's own text. A hidden achievement stays hidden until
+  unlocked, as on screen. Previously every tile read its internal ID, such as
+  `[MMSelectable FIRST_DEATH]`.
+- **Settings tab row reads as tabs.** Up from a tab's first control lands on whichever tab button
+  sits above it, which need not be the tab showing: from the Game tab it is Accessibility, so
+  Confirm there jumps from tab 1 to tab 3. It read as "Accessibility, button". It now reads
+  "Accessibility tab, 3 of 6", or "Game tab, selected, 1 of 6" for the one showing.
+- **Tab keys at the end of the row.** The previous-tab key on the first tab, and the next-tab key
+  on the last, say "First tab." and "Last tab." instead of nothing. Each tab-key press in settings
+  is logged with the tab before and after (`[settings tab key]`).
+- **Picture-only buttons named.** The main menu's Comic and Join Discord buttons and the pause
+  menu's Report a bug button read their names; Discord says that it opens the browser. All three
+  read as a bare "button" before.
+- **Inventory page summary.** On opening, and on the panel key, the inventory reads its three
+  sections and how many kinds of thing each holds: "Currency and resources, 1 kind. Food, none.
+  Items, none." It read "Currency, Food, No Inventory Items, Items", which could not say which
+  section was empty.
+
+### Changed
+
+- **Focus is read one frame after it moves.** A menu selects its default control before it fills
+  its controls in, so the first control of a newly opened menu was described with the values it
+  had before the menu loaded them. Settings opened on "Vibration Intensity, slider, 1%" for a
+  slider the game set to 100% a moment later.
+- **The pause menu no longer reads its prose on opening.** That prose is an edition badge, the
+  run's seed (a different ten-digit number every run) and the controller prompts. The panel key
+  still reads it, with the seed labelled "Seed 1753759045".
+- **Meals are named as the cooking menu names them.** A meal on the ground was "MEAL BERRIES" (a
+  placeholder in the game's structure names) and its icon in objective text was "Meal Berries",
+  so an objective read "Cook a Meal Meal Berries". Both now use the cooking name, "Basic Berry
+  Bowl". One helper (`GameNames`) now serves the scanner, building placement, inventory, kitchen
+  and the icon vocabulary.
+
+### Fixed
+
+- **Slider values (regression in 0.3.0).** 0.3.0 read a slider's value from its value text, which
+  the game rewrites once a frame, so it lagged the value by up to a frame. That produced the wrong
+  first value above, and by the same timing each A or D adjustment would be announced as the
+  value before it. The value is now worked out from the slider's value and display format exactly
+  as the game draws it.
+- **Developer placeholder spoken on room load.** The interaction prompt's prefab text,
+  "asdasdasdasdasdasdasdasddfdsfdsfdsf", was spoken twice in the 0.2.9 log, both times with no
+  interaction at all. An indicator the game has parked off-screen (its own `IsActive` test) is no
+  longer read; each parked text is logged once instead.
+- **Fire props listed as characters.** Three "Spine GameObject (Fire)" flames in the intro were
+  listed as characters, because they sit under something with health. A Spine rig that only plays
+  a random idle loop and has no health or state machine of its own is now scenery.
+
 ## [0.3.0] — 2026-12-12
 
 Merges the September feature work (never released) with the 0.2.3 to 0.2.9 intro fixes (never

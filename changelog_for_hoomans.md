@@ -2,7 +2,7 @@
 
 What is this world coming to that we split these up. Anyway:
 
-## 0.3.0
+## 0.3.1
 
 ### Other mods
 
@@ -33,11 +33,24 @@ What is this world coming to that we split these up. Anyway:
 * The tutorial kept telling you to indoctrinate your new follower long after you had. It only says that now while somebody is actually waiting.
 * Settings that pick from a list read their value once instead of three times. Sliders read the number the game shows, instead of a made-up percentage next to it.
 * Walking directions keep quiet while the pause menu or the inventory is open.
+* Achievements actually read now: name, whether you've got it, and what it's for. Hidden ones stay hidden until you get them, same as on screen.
+* The Comic and Discord buttons on the main menu, and Report a bug in the pause menu, have names.
+* The pause menu stopped reading out a random ten-digit number every time you open it. That's the run's seed. F8 still reads it, labelled.
+* Opening the inventory tells you what's in each section and which ones are empty, instead of a jumble of headings.
+* Cooked meals are called what the cooking menu calls them. Basic Berry Bowl, not MEAL BERRIES, and objectives too.
+
+### Settings
+
+* The tab row reads as tabs: "Accessibility tab, 3 of 6". Arrowing up out of a tab can land you on a different tab's button than the one you're on, so now you know which.
+* Q on the first tab and R on the last say so, instead of nothing.
+* Settings open on the right value for the first slider, and sliders say the new number when you change them.
 
 ### Other stuff
 
 * Autowalk mutes the pathfinder beacon while it's walking you, since it's doing the steering anyway. Enemy beeps keep going.
-* The game updated on December 11th. Everything lines up on paper, SHOULD, keyword should, work. If something stopped talking, send me a log.
+* A gibberish placeholder ("asdasdasd...") stopped getting read out when a room loads.
+* Flickering fire in the intro isn't listed as a character anymore.
+* The game updated on December 11th. The mod loads and hooks in fine on the new version. If something stopped talking, send me a log.
 
 ## 0.2.3
 
