@@ -85,12 +85,31 @@ namespace CultAccess.UI
                 return;
             }
 
-            var inside = x > left && x < right;
+            DriveTrackerCues(
+                pass, x, left, right, __instance.GameWidth, __instance.Speed,
+                __instance.TrackerNormalisedPosition);
+        }
 
-            // The window's duration is the information a single chirp could never carry:
-            // nothing is evaluated until the player presses Interact, so they need to know
-            // not just that the window opened but that it is still open. Hold a tone for
-            // exactly as long as pressing would succeed.
+        /// <summary>
+        /// The shared half of every stop-the-tracker minigame: hold a tone while pressing would
+        /// succeed, and chirp once shortly before the window opens.
+        ///
+        /// The sustained tone is not decoration. Nothing is evaluated until the player presses
+        /// Interact, so a single chirp on entry would say the window opened without ever saying
+        /// it had closed again — the player needs to know it is *still* open. The chirp is the
+        /// "get ready" half, deliberately a different sound, and early enough to be acted on.
+        /// </summary>
+        private static void DriveTrackerCues(
+            CookingPass pass,
+            float x,
+            float left,
+            float right,
+            float gameWidth,
+            float speed,
+            float normalisedPosition)
+        {
+            var inside = TrackerWindowMath.Inside(x, left, right);
+
             if (inside && !pass.Inside) TimingTone.Start();
             else if (!inside && pass.Inside) TimingTone.Stop();
 
@@ -100,9 +119,9 @@ namespace CultAccess.UI
 
             if (inside || pass.Cued) return;
 
-            // A short chirp ahead of the boundary is the "get ready" half of the vocabulary:
-            // distinct from the sustained tone, and far enough ahead to be acted on.
-            if (!TryTimeToEntry(__instance, x, left, right, out var seconds)) return;
+            if (!TrackerWindowMath.TryTimeToEntry(
+                    x, left, right, gameWidth, speed, normalisedPosition, out var seconds))
+                return;
             if (seconds > Plugin.CookingCueLead.Value) return;
 
             pass.Cued = true;
@@ -122,6 +141,142 @@ namespace CultAccess.UI
             TimingTone.Shutdown();
             CookingZoneStates.Clear();
             TailorZoneStates.Clear();
+            BedZoneStates.Clear();
+        }
+
+        // ---- Rebuilding a bed -------------------------------------------------------------
+        //
+        // The same minigame as cooking, to the field name: Tracker, GameWidth, Speed,
+        // TrackerNormalisedPosition, MiniGamePaused, a SetBarSizes that rolls a random offset,
+        // and the same two private difficulty ranges. It is reached by repairing a broken bed
+        // rather than by cooking, and it answers to AutoCraft rather than AutoCook, which is
+        // the only thing this section has to say that the cooking section does not.
+
+        private static readonly AccessTools.FieldRef<UIRebuildBedMinigameOverlayController, bool>
+            BedPausedRef =
+                AccessTools.FieldRefAccess<UIRebuildBedMinigameOverlayController, bool>(
+                    "MiniGamePaused");
+
+        private static readonly Func<UIRebuildBedMinigameOverlayController, float>
+            BedUnderRangeOf = BedRangeGetter("UnderCookedRange");
+
+        private static readonly Func<UIRebuildBedMinigameOverlayController, float>
+            BedOverRangeOf = BedRangeGetter("OverCookedRange");
+
+        private static readonly Dictionary<UIRebuildBedMinigameOverlayController, CookingPass>
+            BedZoneStates =
+                new Dictionary<UIRebuildBedMinigameOverlayController, CookingPass>();
+
+        private static bool _reportedBedGeometryFailure;
+
+        [HarmonyPostfix]
+        [HarmonyPatch(typeof(UIRebuildBedMinigameOverlayController), "SetBarSizes")]
+        private static void ResetBedWindow(UIRebuildBedMinigameOverlayController __instance)
+        {
+            if (__instance == null) return;
+
+            BedZoneStates[__instance] = new CookingPass();
+            if (TryReadBedWindow(__instance, out _, out var left, out var right))
+            {
+                Plugin.Log.LogInfo(
+                    $"[bed window] gameWidth={__instance.GameWidth:0.##} " +
+                    $"speed={__instance.Speed:0.###} left={left:0.##} right={right:0.##} " +
+                    $"windowPx={(right - left):0.##} dwellSeconds=" +
+                    $"{TrackerWindowMath.DwellSeconds(left, right, __instance.GameWidth, __instance.Speed):0.###}");
+            }
+        }
+
+        [HarmonyPostfix]
+        [HarmonyPatch(typeof(UIRebuildBedMinigameOverlayController), "Update")]
+        private static void AfterBedUpdate(UIRebuildBedMinigameOverlayController __instance)
+        {
+            if (__instance == null || !Plugin.SpeechEnabled.Value ||
+                SettingsManager.Settings.Accessibility.AutoCraft || BedPausedRef(__instance))
+            {
+                TimingTone.Stop();
+                if (__instance != null) BedZoneStates[__instance] = new CookingPass();
+                return;
+            }
+
+            if (!BedZoneStates.TryGetValue(__instance, out var pass) || pass == null)
+            {
+                pass = new CookingPass();
+                BedZoneStates[__instance] = pass;
+            }
+
+            if (!TryReadBedWindow(__instance, out var x, out var left, out var right))
+            {
+                TimingTone.Stop();
+                return;
+            }
+
+            DriveTrackerCues(
+                pass, x, left, right, __instance.GameWidth, __instance.Speed,
+                __instance.TrackerNormalisedPosition);
+        }
+
+        [HarmonyPostfix]
+        [HarmonyPatch(typeof(UIRebuildBedMinigameOverlayController), "OnDisable")]
+        private static void ForgetBedWindow(UIRebuildBedMinigameOverlayController __instance)
+        {
+            TimingTone.Stop();
+            if (__instance != null) BedZoneStates.Remove(__instance);
+        }
+
+        private static bool TryReadBedWindow(
+            UIRebuildBedMinigameOverlayController controller,
+            out float x,
+            out float left,
+            out float right)
+        {
+            x = left = right = 0f;
+
+            try
+            {
+                if (controller.Tracker == null ||
+                    BedUnderRangeOf == null || BedOverRangeOf == null)
+                    return false;
+
+                x = controller.Tracker.rectTransform.anchoredPosition.x;
+                return TrackerWindowMath.TryWindow(
+                    controller.GameWidth,
+                    BedUnderRangeOf(controller),
+                    BedOverRangeOf(controller),
+                    out left,
+                    out right);
+            }
+            catch (Exception e)
+            {
+                if (!_reportedBedGeometryFailure)
+                {
+                    _reportedBedGeometryFailure = true;
+                    Plugin.Log.LogWarning($"Could not read bed repair window: {e.Message}");
+                }
+                return false;
+            }
+        }
+
+        private static Func<UIRebuildBedMinigameOverlayController, float> BedRangeGetter(
+            string name)
+        {
+            try
+            {
+                var getter = AccessTools.PropertyGetter(
+                    typeof(UIRebuildBedMinigameOverlayController), name);
+                if (getter == null)
+                {
+                    Plugin.Log.LogWarning($"Bed repair range property {name} not found.");
+                    return null;
+                }
+
+                return AccessTools.MethodDelegate<
+                    Func<UIRebuildBedMinigameOverlayController, float>>(getter);
+            }
+            catch (Exception e)
+            {
+                Plugin.Log.LogWarning($"Could not bind bed repair range {name}: {e.Message}");
+                return null;
+            }
         }
 
         [HarmonyPostfix]
@@ -175,11 +330,13 @@ namespace CultAccess.UI
                     UnderCookedRangeOf == null || OverCookedRangeOf == null)
                     return false;
 
-                var width = controller.GameWidth;
                 x = controller.Tracker.rectTransform.anchoredPosition.x;
-                left = -width / 2f + UnderCookedRangeOf(controller);
-                right = width / 2f - OverCookedRangeOf(controller);
-                return right > left;
+                return TrackerWindowMath.TryWindow(
+                    controller.GameWidth,
+                    UnderCookedRangeOf(controller),
+                    OverCookedRangeOf(controller),
+                    out left,
+                    out right);
             }
             catch (Exception e)
             {
@@ -190,43 +347,6 @@ namespace CultAccess.UI
                 }
                 return false;
             }
-        }
-
-        /// <summary>
-        /// Seconds until the tracker crosses into the window. The tracker ping-pongs across
-        /// GameWidth at a per-recipe Speed, so travel is GameWidth * Speed pixels per second
-        /// and the direction comes from which half of the ping-pong cycle is current.
-        /// False when it is not currently heading for the window.
-        /// </summary>
-        private static bool TryTimeToEntry(
-            UICookingMinigameOverlayController controller,
-            float x,
-            float left,
-            float right,
-            out float seconds)
-        {
-            seconds = 0f;
-
-            var pixelsPerSecond = controller.GameWidth * controller.Speed;
-            if (pixelsPerSecond <= 0f) return false;
-
-            var movingRight =
-                UnityEngine.Mathf.FloorToInt(controller.TrackerNormalisedPosition) % 2 == 0;
-
-            float distance;
-            if (movingRight)
-            {
-                if (x >= left) return false;
-                distance = left - x;
-            }
-            else
-            {
-                if (x <= right) return false;
-                distance = x - right;
-            }
-
-            seconds = distance / pixelsPerSecond;
-            return true;
         }
 
         private static Func<UICookingMinigameOverlayController, float> RangeGetter(string name)
@@ -261,8 +381,8 @@ namespace CultAccess.UI
         {
             if (!TryReadCookingWindow(controller, out _, out var left, out var right)) return;
 
-            var pixelsPerSecond = controller.GameWidth * controller.Speed;
-            var dwell = pixelsPerSecond > 0f ? (right - left) / pixelsPerSecond : 0f;
+            var dwell = TrackerWindowMath.DwellSeconds(
+                left, right, controller.GameWidth, controller.Speed);
             Plugin.Log.LogInfo(
                 $"[cooking window] gameWidth={controller.GameWidth:0.##} " +
                 $"speed={controller.Speed:0.###} left={left:0.##} right={right:0.##} " +

@@ -116,6 +116,85 @@ namespace CultAccess.UI
                 Submenu = page,
             };
 
+        /// <summary>
+        /// Rows whose label and explanation come from somewhere other than this mod's string
+        /// catalogue — another plugin's own <c>ConfigDescription</c>, for instance. Those are
+        /// already written in the player's language by their author and must not be run
+        /// through <c>Strings.Get</c>, which would look up a key that does not exist and
+        /// return the key back.
+        /// </summary>
+        internal static ConfigItem RawToggle(
+            string label, string description, Func<bool> get, Action<bool> set) =>
+            new ConfigItem
+            {
+                Label = label,
+                Description = description,
+                Kind = ConfigItemKind.Toggle,
+                GetToggle = get,
+                SetToggle = set,
+            };
+
+        internal static ConfigItem RawSlider(
+            string label,
+            string description,
+            Func<float> get,
+            Action<float> set,
+            float minimum,
+            float maximum,
+            float step,
+            Func<float, string> format) =>
+            new ConfigItem
+            {
+                Label = label,
+                Description = description,
+                Kind = ConfigItemKind.Slider,
+                GetValue = get,
+                SetValue = set,
+                Minimum = minimum,
+                Maximum = maximum,
+                Step = step,
+                FormatValue = format,
+            };
+
+        internal static ConfigItem RawChoice(
+            string label,
+            string description,
+            Func<int> get,
+            Action<int> set,
+            string[] choices) =>
+            new ConfigItem
+            {
+                Label = label,
+                Description = description,
+                Kind = ConfigItemKind.Choice,
+                GetChoice = get,
+                SetChoice = set,
+                Choices = choices,
+            };
+
+        /// <summary>A key binding the player can change by pressing the key they want.</summary>
+        internal static ConfigItem KeyBind(
+            string label, string description, Func<int> get, Action<int> set) =>
+            new ConfigItem
+            {
+                Label = label,
+                Description = description,
+                Kind = ConfigItemKind.KeyBind,
+                GetKey = get,
+                SetKey = set,
+            };
+
+        /// <summary>A row that reads a value this menu has no editor for.</summary>
+        internal static ConfigItem Display(
+            string label, string description, Func<string> text) =>
+            new ConfigItem
+            {
+                Label = label,
+                Description = description,
+                Kind = ConfigItemKind.Display,
+                GetText = text,
+            };
+
         internal static ConfigItem Action(string key, Action activate) =>
             new ConfigItem
             {

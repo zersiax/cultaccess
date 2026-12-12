@@ -12,6 +12,22 @@ namespace CultAccess.UI
 
         /// <summary>Does something when activated rather than holding a value.</summary>
         Action,
+
+        /// <summary>
+        /// Reads a value the menu cannot change. Another mod's settings include types this
+        /// menu has no editor for — free text, key bindings, lists — and showing them read-only
+        /// is better than hiding them: the player can still hear what a setting is currently
+        /// set to before going to edit the config file, and a row that silently vanished would
+        /// look like the setting did not exist.
+        /// </summary>
+        Display,
+
+        /// <summary>
+        /// A key binding the player can change, by activating the row and then pressing the
+        /// key they want. Left and right are not used to step through key codes: there are
+        /// hundreds, and arrowing to the one you mean is not a thing anyone would do twice.
+        /// </summary>
+        KeyBind,
     }
 
     /// <summary>What activating an item did, so the caller knows what to announce.</summary>
@@ -21,6 +37,13 @@ namespace CultAccess.UI
         EnteredSubmenu,
         Changed,
         Invoked,
+
+        /// <summary>
+        /// The row is now waiting for a key to be pressed. The caller owns that state,
+        /// because capturing a keystroke needs the input layer this file deliberately has no
+        /// knowledge of.
+        /// </summary>
+        Capturing,
     }
 
     /// <summary>
@@ -60,6 +83,17 @@ namespace CultAccess.UI
         public string[] Choices;
 
         public Action Activate;
+
+        /// <summary>The value text for a <see cref="ConfigItemKind.Display"/> row.</summary>
+        public Func<string> GetText;
+
+        /// <summary>
+        /// The bound key, as a <c>KeyCode</c> cast to int so this file keeps no dependency on
+        /// UnityEngine and stays testable offline. Zero means nothing is bound.
+        /// </summary>
+        public Func<int> GetKey;
+
+        public Action<int> SetKey;
 
         /// <summary>
         /// Run when focus lands on this row. The learn-sounds pages use it to play the cue
@@ -179,6 +213,9 @@ namespace CultAccess.UI
                     item.SetChoice(index);
                     return true;
 
+                // A key binding is deliberately not adjustable with left and right. Stepping
+                // through hundreds of key codes is not an interaction anyone wants; Enter
+                // starts a capture instead.
                 default:
                     return false;
             }
@@ -208,6 +245,10 @@ namespace CultAccess.UI
                     if (item.Activate == null) return ConfigActivation.None;
                     item.Activate();
                     return ConfigActivation.Invoked;
+
+                case ConfigItemKind.KeyBind:
+                    if (item.GetKey == null || item.SetKey == null) return ConfigActivation.None;
+                    return ConfigActivation.Capturing;
 
                 default:
                     return ConfigActivation.None;

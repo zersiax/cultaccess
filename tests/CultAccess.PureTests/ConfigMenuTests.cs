@@ -1,4 +1,5 @@
 using System;
+using CultAccess.Localization;
 using CultAccess.UI;
 
 /// <summary>
@@ -19,6 +20,78 @@ internal static class ConfigMenuTests
         AssertChoiceWraps(assert);
         AssertSubmenuNavigation(assert);
         AssertWording(assert);
+        AssertDisplayIsReadOnly(assert);
+        AssertKeyBindCaptures(assert);
+    }
+
+    /// <summary>
+    /// A key binding row asks for a capture rather than stepping through key codes, reads back
+    /// what it is bound to, and says so plainly when it is bound to nothing.
+    ///
+    /// The case worth pinning is the arrow keys: left and right must NOT edit this row. There
+    /// are hundreds of key codes, and a row that quietly stepped through them on the same keys
+    /// used to move around the menu would change bindings while the player was only browsing.
+    /// </summary>
+    private static void AssertKeyBindCaptures(Action<bool, string> assert)
+    {
+        var bound = 0;
+        var page = new ConfigPage("Other mods");
+        page.Add(new ConfigItem
+        {
+            Label = "Increase Game Speed Key",
+            Kind = ConfigItemKind.KeyBind,
+            GetKey = () => bound,
+            SetKey = value => bound = value,
+        });
+
+        var navigator = new ConfigMenuNavigator();
+        navigator.Open(page);
+
+        assert(
+            ConfigMenuText.Value(navigator.Current) == Strings.Get("config.key_unbound"),
+            "an unbound key says so rather than reading zero");
+
+        assert(!navigator.Adjust(1), "left and right do not edit a key binding");
+        assert(!navigator.Adjust(-1), "left and right do not edit a key binding, either way");
+        assert(bound == 0, "browsing past a key binding does not change it");
+
+        assert(
+            navigator.Activate() == ConfigActivation.Capturing,
+            "activating a key binding asks the caller to capture a key");
+
+        // What the caller does once it has the keystroke.
+        bound = 275;
+        assert(
+            ConfigMenuText.Value(navigator.Current) == "275",
+            "a bound key reads back through the injected namer");
+    }
+
+    /// <summary>
+    /// A Display row reads its value and refuses every edit. Another mod's settings include
+    /// types this menu has no editor for, and the failure that matters is the quiet one: a row
+    /// that appears to accept a change, says nothing, and leaves the setting untouched.
+    /// </summary>
+    private static void AssertDisplayIsReadOnly(Action<bool, string> assert)
+    {
+        var page = new ConfigPage("Other mods");
+        page.Add(new ConfigItem
+        {
+            Label = "Save Keyboard Shortcut",
+            Kind = ConfigItemKind.Display,
+            GetText = () => "F5",
+        });
+
+        var navigator = new ConfigMenuNavigator();
+        navigator.Open(page);
+
+        assert(
+            ConfigMenuText.Value(navigator.Current) == "F5",
+            "a display row reads its value");
+        assert(!navigator.Adjust(1), "a display row cannot be adjusted right");
+        assert(!navigator.Adjust(-1), "a display row cannot be adjusted left");
+        assert(
+            navigator.Activate() == ConfigActivation.None,
+            "a display row does nothing when activated");
     }
 
     private static void AssertMovement(Action<bool, string> assert)

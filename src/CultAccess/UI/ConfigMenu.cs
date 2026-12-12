@@ -38,6 +38,13 @@ namespace CultAccess.UI
         private static float _focusPreviewAt = float.PositiveInfinity;
         private static ConfigItem _pendingPreviewItem;
 
+        /// <summary>
+        /// The row waiting for a key, or null. While this is set the menu swallows every key
+        /// rather than navigating: the whole point is to capture keys the menu itself uses,
+        /// so arrows and Enter have to be bindable like anything else.
+        /// </summary>
+        private static ConfigItem _capturing;
+
         /// <summary>While open, the mod's world hotkeys belong to the menu.</summary>
         internal static bool IsOpen => Navigator.IsOpen;
 
@@ -66,6 +73,8 @@ namespace CultAccess.UI
         {
             if (!Navigator.IsOpen) return;
 
+            // A capture left running would swallow the next keypress outside the menu.
+            _capturing = null;
             CancelFocusPreview();
             CuePreview.Cancel();
             Navigator.Close();
@@ -103,6 +112,12 @@ namespace CultAccess.UI
 
             RunDueFocusPreview();
 
+            if (_capturing != null)
+            {
+                TickCapture();
+                return;
+            }
+
             if (Input.Keys.Down(KeyCode.UpArrow)) MoveFocus(-1);
             else if (Input.Keys.Down(KeyCode.DownArrow)) MoveFocus(1);
             else if (Input.Keys.Down(KeyCode.Home)) MoveFocusTo(0);
@@ -116,6 +131,7 @@ namespace CultAccess.UI
 
         internal static void Shutdown()
         {
+            _capturing = null;
             CancelFocusPreview();
 
             // Before anything releases the sounds themselves. A preview can be holding a
@@ -178,6 +194,12 @@ namespace CultAccess.UI
                     Speaker.Say(ConfigMenuText.Changed(item));
                     break;
 
+                case ConfigActivation.Capturing:
+                    _capturing = item;
+                    CancelFocusPreview();
+                    Speaker.Say(Strings.Get("config.key_capture"), SpeechPriority.Now);
+                    break;
+
                 case ConfigActivation.Invoked:
                     // The action is its own feedback: a preview plays the sound, and saying
                     // its name over the top would defeat the purpose of playing it.
@@ -188,6 +210,48 @@ namespace CultAccess.UI
                     Speaker.Say(Strings.Get("config.nothing_to_do"));
                     break;
             }
+        }
+
+        /// <summary>
+        /// One keypress ends the capture, whatever it is.
+        ///
+        /// Escape cancels and Delete clears the binding — both are announced, because a menu
+        /// that goes quiet after a keypress is indistinguishable from one that has crashed.
+        /// Everything else becomes the new binding, including the arrows and Enter: a player
+        /// who wants Enter on another mod's function is entitled to it, and refusing the keys
+        /// this menu happens to use would be this mod deciding for them.
+        /// </summary>
+        private static void TickCapture()
+        {
+            var item = _capturing;
+            if (item?.SetKey == null)
+            {
+                _capturing = null;
+                return;
+            }
+
+            if (Input.Keys.Down(KeyCode.Escape))
+            {
+                _capturing = null;
+                Speaker.Say(Strings.Get("config.key_cancelled"), SpeechPriority.Now);
+                return;
+            }
+
+            if (Input.Keys.Down(KeyCode.Delete))
+            {
+                _capturing = null;
+                item.SetKey(0);
+                Speaker.Say(ConfigMenuText.Changed(item), SpeechPriority.Now);
+                return;
+            }
+
+            var pressed = Input.Keys.FirstDown();
+            if (pressed == KeyCode.None) return;
+
+            _capturing = null;
+            item.SetKey((int)pressed);
+            Plugin.Log.LogInfo($"[config menu] rebound \"{item.Label}\" to {pressed}");
+            Speaker.Say(ConfigMenuText.Changed(item), SpeechPriority.Now);
         }
 
         private static void GoBack()

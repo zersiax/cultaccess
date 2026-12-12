@@ -88,6 +88,58 @@ namespace CultAccess.Input
         /// <summary>True while either control is down.</summary>
         public static bool Control => Held(KeyCode.LeftControl) || Held(KeyCode.RightControl);
 
+        /// <summary>
+        /// Keys a player may bind, cached once. Every <see cref="KeyCode"/> except the mouse
+        /// and joystick ranges, which are not keyboard keys and which a keyboard shortcut
+        /// setting cannot express — offering them would let someone bind a control that then
+        /// appears never to work.
+        /// </summary>
+        private static KeyCode[] _bindable;
+
+        private static KeyCode[] Bindable()
+        {
+            if (_bindable != null) return _bindable;
+
+            var all = (KeyCode[])Enum.GetValues(typeof(KeyCode));
+            var kept = new System.Collections.Generic.List<KeyCode>(all.Length);
+            foreach (var key in all)
+            {
+                if (key == KeyCode.None) continue;
+
+                var value = (int)key;
+
+                // Mouse0..Mouse6 and the whole JoystickButton block.
+                if (value >= (int)KeyCode.Mouse0 && value <= (int)KeyCode.Mouse6) continue;
+                if (value >= (int)KeyCode.JoystickButton0) continue;
+
+                kept.Add(key);
+            }
+
+            _bindable = kept.ToArray();
+            return _bindable;
+        }
+
+        /// <summary>
+        /// The first bindable key pressed this frame, or <see cref="KeyCode.None"/>.
+        ///
+        /// Used only while the settings menu is waiting for a rebind, so the cost of scanning
+        /// the whole list is paid for a keypress or two rather than every frame. Reading the
+        /// key directly rather than through Rewired is the same choice the rest of this class
+        /// makes: a rebind must not itself depend on the bindings being sane.
+        /// </summary>
+        public static KeyCode FirstDown()
+        {
+            if (_backend == Backend.Unknown) Detect();
+            if (_backend == Backend.None) return KeyCode.None;
+
+            foreach (var key in Bindable())
+            {
+                if (Down(key)) return key;
+            }
+
+            return KeyCode.None;
+        }
+
         private static UnityEngine.InputSystem.Controls.KeyControl Map(KeyCode key)
         {
             var keyboard = UnityEngine.InputSystem.Keyboard.current;

@@ -82,6 +82,14 @@ namespace CultAccess.UI
                 return upgradeDescription;
 
             // Crown abilities and fleeces: tiles with a price and no name of their own.
+            // Knucklebones columns. The tub button and the column are the same GameObject,
+            // so focus already lands here and read a button with no name at all. First in the
+            // chain because nothing else can claim a KBDiceTub and the answer is expensive to
+            // reach any other way.
+            adapter = "knucklebones";
+            if (KnucklebonesDescriber.TryDescribe(selectable, out var knucklebonesDescription))
+                return knucklebonesDescription;
+
             adapter = "player-upgrades";
             if (PlayerUpgradesDescriber.TryDescribe(selectable, out var playerUpgradeDescription))
                 return playerUpgradeDescription;
@@ -92,6 +100,12 @@ namespace CultAccess.UI
             // adapter because the summary screen carries both kinds of tile.
             // Notification history rows lead with a bare faith number; move it behind the
             // sentence that gives it meaning.
+            // Refinery tiles: the name is there, the cost, the yield, the affordability and
+            // the queue state are all pictures beside it.
+            adapter = "refinery";
+            if (RefineryDescriber.TryDescribe(selectable, out var refineryDescription))
+                return refineryDescription;
+
             adapter = "cult-history";
             if (CultPageDescriber.TryDescribeHistoryRow(selectable, out var historyDescription))
                 return historyDescription;

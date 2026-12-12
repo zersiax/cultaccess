@@ -63,6 +63,27 @@ namespace CultAccess.UI
         /// The live value of a row, in words. Empty for rows that hold no value, so the
         /// caller can leave the clause out rather than say "none".
         /// </summary>
+        /// <summary>
+        /// Turns a key code into something worth hearing.
+        ///
+        /// Injected rather than computed here because this file is compiled into the offline
+        /// harness and must not reference UnityEngine; the plugin installs a namer that knows
+        /// about <c>KeyCode</c>, and the default is good enough for a test to assert against.
+        /// </summary>
+        public static Func<int, string> KeyNamer = value => value.ToString(CultureInfo.InvariantCulture);
+
+        private static string KeyName(int key)
+        {
+            try
+            {
+                return KeyNamer == null ? key.ToString(CultureInfo.InvariantCulture) : KeyNamer(key);
+            }
+            catch (Exception)
+            {
+                return key.ToString(CultureInfo.InvariantCulture);
+            }
+        }
+
         public static string Value(ConfigItem item)
         {
             if (item == null) return string.Empty;
@@ -90,6 +111,16 @@ namespace CultAccess.UI
                     return index >= 0 && index < item.Choices.Length
                         ? item.Choices[index]
                         : string.Empty;
+
+                case ConfigItemKind.Display:
+                    return item.GetText == null ? string.Empty : item.GetText();
+
+                case ConfigItemKind.KeyBind:
+                    if (item.GetKey == null) return string.Empty;
+                    var key = item.GetKey();
+                    return key == 0
+                        ? Strings.Get("config.key_unbound")
+                        : Strings.Format("config.key_bound", KeyName(key));
 
                 default:
                     return string.Empty;

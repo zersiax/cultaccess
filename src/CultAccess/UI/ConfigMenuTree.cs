@@ -52,6 +52,11 @@ namespace CultAccess.UI
             root.Add(ConfigItems.Submenu("config.learn_sounds", SoundMenuPages.LearnSounds()));
             root.Add(ConfigItems.Submenu("config.diagnostics", DiagnosticsPage()));
 
+            // Only when there is something behind it. An empty branch on the root of the one
+            // menu a player relies on is a promise the menu cannot keep.
+            if (ForeignConfigPages.AnyAvailable())
+                root.Add(ConfigItems.Submenu("config.other_mods", ForeignConfigPages.Root()));
+
             return root;
         }
 
@@ -67,6 +72,10 @@ namespace CultAccess.UI
                 "config.verbosity_low", "config.verbosity_normal", "config.verbosity_diagnostic"));
             page.Add(ConfigItems.Toggle("config.braille", Plugin.BrailleEnabled));
             page.Add(ConfigItems.Toggle("config.menu_context", Plugin.AnnounceMenuContext));
+            page.Add(ConfigItems.Toggle(
+                "config.warn_hotkey_conflicts", Plugin.WarnHotkeyConflicts));
+            page.Add(ConfigItems.Toggle(
+                "config.unbind_conflicts", Plugin.UnbindConflictingHotkeys));
             page.Add(ConfigItems.Toggle("config.auto_read_panels", Plugin.AutoReadPanels));
             page.Add(ConfigItems.Toggle("config.interaction_prompts",
                 Plugin.AnnounceInteractionPrompts));

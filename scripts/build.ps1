@@ -39,6 +39,15 @@ if (-not $SkipTests) {
     Write-Host 'Pure tests passed.'
 }
 
+# A patch naming a method its type only inherits is an undefined target at runtime, and one
+# of those used to take every later patch class down with it - on 2026-09-28 it silently
+# disabled autowalk for a whole session. Caught here, it costs a second instead of a play session.
+python (Join-Path $root 'scripts\check-patch-targets.py')
+if ($LASTEXITCODE -ne 0) {
+    Write-Host 'Patch target check FAILED. Stopping before build.'
+    exit 1
+}
+
 $buildArgs = @('build', $project, '-c', 'Release', '-p:DeployOnBuild=false', '--verbosity', 'quiet')
 if ($GameDir) { $buildArgs += "-p:GameDir=$GameDir" }
 

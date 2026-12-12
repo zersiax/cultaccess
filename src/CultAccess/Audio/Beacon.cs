@@ -47,6 +47,7 @@ namespace CultAccess.Audio
         private static readonly BeaconTarget EnemyTarget = new BeaconTarget();
         private static float _nextPingAt;
         private static bool _loggedFirstPing;
+        private static bool _autowalkSuppressed;
 
         /// <summary>
         /// Read from the shared cue settings rather than held here, so the beacon appears in
@@ -106,6 +107,7 @@ namespace CultAccess.Audio
             // lifetime and releases them together.
             _soundFailed = false;
             _loggedFirstPing = false;
+            _autowalkSuppressed = false;
         }
 
         internal static bool TryGetTargetPosition(out Vector3 position, out string mode)
@@ -167,6 +169,7 @@ namespace CultAccess.Audio
         public static void Tick()
         {
             if (!Enabled || !Active || _soundFailed) return;
+            if (SuppressedByAutowalk()) return;
 
             var listener = Navigation.NavigatorPlayer.Resolve();
             if (listener == null) return;
@@ -196,6 +199,39 @@ namespace CultAccess.Audio
 
             _nextPingAt = Time.unscaledTime + Mathf.Lerp(SlowestInterval, FastestInterval, closeness);
             Play(band, pan, volume, deltaX, deltaY);
+        }
+
+        /// <summary>
+        /// Whether the navigation ping has nothing left to say, because autowalk is holding
+        /// the very heading the ping encodes. The player is not the one steering, so a pan
+        /// and a pitch describing a turn they are not making is a cue that changes no
+        /// decision — noise, however accurate.
+        ///
+        /// **The enemy beacon is deliberately exempt.** Pointing at a threat is awareness
+        /// rather than steering, and it stays useful while something else walks you; silencing
+        /// it here would trade a redundant cue for a missing one.
+        ///
+        /// Gated on <c>Engaged</c> and not <c>Driving</c>. Driving is a per-frame stamp that
+        /// drops whenever the update loop misses a frame or the player takes the stick back
+        /// for a moment, so gating on it would make the beacon stutter in and out rather than
+        /// stop. Engaged is the stable "autowalk is on" state, which is the question being
+        /// asked.
+        /// </summary>
+        private static bool SuppressedByAutowalk()
+        {
+            var suppressed = Navigation.Autowalk.Engaged && !EnemyTarget.Active;
+
+            // One line per transition, never per ping: a cue that stops needs to be
+            // distinguishable in the log from a cue that broke.
+            if (suppressed != _autowalkSuppressed)
+            {
+                _autowalkSuppressed = suppressed;
+                Plugin.Log.LogInfo(
+                    $"[beacon] navigation ping suppressed={suppressed} reason=autowalk " +
+                    $"enemyTarget={EnemyTarget.Active}");
+            }
+
+            return suppressed;
         }
 
         private static void Play(

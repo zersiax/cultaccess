@@ -31,6 +31,7 @@
     <Compile Include="..\..\src\CultAccess\Audio\WallDirection.cs" Link="WallDirection.cs" />
     <Compile Include="..\..\src\CultAccess\Audio\WallToneScheme.cs" Link="WallToneScheme.cs" />
     <Compile Include="..\..\src\CultAccess\Audio\BeaconTone.cs" Link="BeaconTone.cs" />
+    <Compile Include="..\..\src\CultAccess\UI\TrackerWindowMath.cs" Link="TrackerWindowMath.cs" />
     <Compile Include="..\..\src\CultAccess\UI\ConfigMenuModel.cs" Link="ConfigMenuModel.cs" />
     <Compile Include="..\..\src\CultAccess\UI\ConfigMenuText.cs" Link="ConfigMenuText.cs" />
   </ItemGroup>

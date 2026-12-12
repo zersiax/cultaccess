@@ -179,6 +179,21 @@ namespace CultAccess.UI
                 return;
             }
 
+            // The whole knucklebones board. Six columns and two totals is more than anyone
+            // holds between turns, and the opponent simply looks at it.
+            if (KnucklebonesDescriber.TryDescribeBoard(menu, out var board))
+            {
+                Speaker.Say(board);
+                return;
+            }
+
+            // The refinery queue: a row of icons and a counter.
+            if (RefineryDescriber.TryDescribePanel(menu, out var refinery))
+            {
+                Speaker.Say(refinery);
+                return;
+            }
+
             if (menu is UIUpgradeUnlockOverlayControllerBase upgradeOverlay)
             {
                 UpgradeTreeDescriber.AnnounceOverlay(upgradeOverlay);

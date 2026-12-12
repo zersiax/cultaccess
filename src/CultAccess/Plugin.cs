@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
 using BepInEx;
@@ -47,6 +48,8 @@ namespace CultAccess
         internal static ConfigEntry<bool> AnnounceMapReveals;
         internal static ConfigEntry<bool> AnnounceChainBreaks;
         internal static ConfigEntry<bool> WarnOnNonStereoOutput;
+        internal static ConfigEntry<bool> WarnHotkeyConflicts;
+        internal static ConfigEntry<bool> UnbindConflictingHotkeys;
         internal static ConfigEntry<bool> ControllerLayerEnabled;
         internal static ConfigEntry<bool> FocusEnemiesInCombat;
         internal static ConfigEntry<bool> LogGameBindings;
@@ -111,6 +114,15 @@ namespace CultAccess
                 "Diagnostic: adds component and object names, for reporting bugs.");
             AnnounceMenuContext = Config.Bind("Speech", "AnnounceMenuContext", true,
                 "Say the menu name when focus moves into a different menu.");
+            UnbindConflictingHotkeys = Config.Bind("Hotkeys", "UnbindConflictingHotkeys", true,
+                "When another mod has bound a key this mod also uses, clear that mod's " +
+                "binding at startup. Only the other mod's side is touched, and only ever " +
+                "cleared, never moved. Rebind it under Other mods in the settings menu. " +
+                "Turn this off to leave other mods exactly as they are.");
+            WarnHotkeyConflicts = Config.Bind("Speech", "WarnHotkeyConflicts", true,
+                "Say at startup how many of your other mods use a key this mod also uses. " +
+                "One short line; the detail is under Other mods in the settings menu and in " +
+                "full in the log.");
             KeyHelp = Config.Bind("Hotkeys", "Help", KeyCode.F1,
                 "Speak the mod's key assignments, one section per press.");
             KeyConfigMenu = Config.Bind("Hotkeys", "SettingsMenu", KeyCode.F2,
@@ -589,6 +601,10 @@ namespace CultAccess
                 Log.LogWarning($"Could not mark the plugin object persistent: {e.Message}");
             }
 
+            // The settings menu is compiled into the offline harness and cannot see KeyCode,
+            // so the name for a key code is handed to it here.
+            UI.ConfigMenuText.KeyNamer = value => Util.RichText.Humanise(((KeyCode)value).ToString());
+
             Log.LogInfo($"CultAccess ready. Speech: {Speaker.ProviderName}. Native dir: {PluginDir}");
 
             // Announce late enough that a screen reader has settled after the game's
@@ -636,32 +652,146 @@ namespace CultAccess
                 Navigation.Autowalk.Disengage("turned off in settings", "Autowalk off.");
         }
 
+        /// <summary>
+        /// What this mod uses a key for, or null if it does not use it at all.
+        ///
+        /// Exists so <see cref="Diagnostics.LoadedPlugins"/> can name both halves of a hotkey
+        /// collision in the player's own terms — "F5, which is this mod's nearest buildable
+        /// cell key" rather than a key code and a config field. Reads the live entries rather
+        /// than the defaults, so a rebind is reflected.
+        ///
+        /// The alternates are included deliberately. Page Up and the bracket keys do the same
+        /// job, and a mod that takes one of them has taken a working key even though another
+        /// still reaches the feature.
+        /// </summary>
+        internal static string KeyBindingName(KeyCode key)
+        {
+            if (key == KeyCode.None) return null;
+
+            foreach (var pair in KeyBindings())
+            {
+                if (pair.Key == null) continue;
+                if (pair.Key.Value == key) return pair.Value;
+            }
+
+            return FixedKeyName(key);
+        }
+
+        /// <summary>
+        /// Keys the mod uses that are not config entries, so are not in the list above.
+        ///
+        /// The settings menu navigates with the arrows, Enter, Backspace, Home and End, and
+        /// those are wired directly rather than bound. Leaving them out made the detector miss
+        /// the worst collision in the first real install: Cult of QoL drives game speed with
+        /// Left, Right and Up, so arrowing through this mod's own settings also changes the
+        /// speed of the game. Three collisions were reported where there were six.
+        ///
+        /// Named for when they apply, because unlike a hotkey these are only live while the
+        /// menu is open, and a warning that does not say so sounds worse than the truth.
+        /// </summary>
+        private static string FixedKeyName(KeyCode key)
+        {
+            switch (key)
+            {
+                case KeyCode.UpArrow:
+                case KeyCode.DownArrow:
+                case KeyCode.LeftArrow:
+                case KeyCode.RightArrow:
+                case KeyCode.Return:
+                case KeyCode.KeypadEnter:
+                case KeyCode.Backspace:
+                case KeyCode.Home:
+                case KeyCode.End:
+                    return Localization.Strings.Get("plugins.settings_menu_key");
+
+                default:
+                    return null;
+            }
+        }
+
+        private static IEnumerable<KeyValuePair<ConfigEntry<KeyCode>, string>> KeyBindings()
+        {
+            yield return Binding(KeyHelp, "help");
+            yield return Binding(KeyConfigMenu, "settings menu");
+            yield return Binding(KeyRepeatLast, "repeat last");
+            yield return Binding(KeySilence, "stop speech");
+            yield return Binding(KeyDiagnostics, "speech diagnostics");
+            yield return Binding(KeyWhereAmI, "where am I");
+            yield return Binding(KeyReadPanel, "read panel");
+            yield return Binding(KeyLogMarker, "log marker");
+            yield return Binding(KeyNearestValidCell, "nearest buildable cell");
+            yield return Binding(KeyCultStatus, "cult status");
+            yield return Binding(KeyFollowerStatus, "follower status");
+            yield return Binding(KeyNextTarget, "next target");
+            yield return Binding(KeyPrevTarget, "previous target");
+            yield return Binding(KeyRescan, "rescan");
+            yield return Binding(KeyCategory, "target filter");
+            yield return Binding(KeyEnemies, "nearby enemies");
+            yield return Binding(KeyBeacon, "beacon");
+            yield return Binding(KeyTrack, "guidance");
+            yield return Binding(KeyWhereIsIt, "repeat direction");
+            yield return Binding(KeyAutowalk, "autowalk");
+            yield return Binding(AltNextTarget, "next target");
+            yield return Binding(AltPrevTarget, "previous target");
+            yield return Binding(AltCategory, "target filter");
+            yield return Binding(AltTrack, "guidance");
+            yield return Binding(AltWhereIsIt, "repeat direction");
+        }
+
+        private static KeyValuePair<ConfigEntry<KeyCode>, string> Binding(
+            ConfigEntry<KeyCode> entry, string name) =>
+            new KeyValuePair<ConfigEntry<KeyCode>, string>(entry, name);
+
         private void ApplyPatchesOnce()
         {
             if (_patchesApplied) return;
             _patchesApplied = true;
 
-            try
+            // One patch class at a time, each in its own try, rather than one PatchAll.
+            //
+            // PatchAll processes classes in sequence and stops at the first that throws, so a
+            // single bad target silently takes every class after it down too. That is not a
+            // hypothetical: on 2026-09-28 a snowman-minigame patch named an OnDisable that is
+            // declared on the base class, PatchAll aborted there, and autowalk's input patch —
+            // later in the order — was never applied. Autowalk engaged six times that session
+            // and never moved the Lamb, and the log's only clue was one error line with no
+            // count beside it, because the success line was on the path the exception skipped.
+            //
+            // Principle 9 already said to guard installation so one broken adapter cannot take
+            // the mod down. The old guard wrapped the whole PatchAll, which kept the plugin
+            // alive and did nothing to stop the cascade. This one actually isolates.
+            var failed = new List<string>();
+            foreach (var type in AccessTools.GetTypesFromAssembly(Assembly.GetExecutingAssembly()))
             {
-                _harmony.PatchAll(Assembly.GetExecutingAssembly());
-                var patched = 0;
-                foreach (var method in _harmony.GetPatchedMethods()) { patched++; }
-                Log.LogInfo($"Accessibility patches applied to {patched} method(s).");
+                try
+                {
+                    // A type with no Harmony attributes processes to nothing, so every type
+                    // can be offered without first working out which ones are patch classes.
+                    _harmony.CreateClassProcessor(type).Patch();
+                }
+                catch (System.Exception e)
+                {
+                    failed.Add(type.Name);
+                    var inner = e;
+                    while (inner.InnerException != null) inner = inner.InnerException;
+                    Log.LogError($"[patches] failed class={type.FullName}: {inner.Message}");
+                }
+            }
 
-                if (patched == 0)
-                    Log.LogError(
-                        "No methods were patched. Menu reading, dialogue and prompts will be " +
-                        "silent; only direct hotkeys will work.");
-            }
-            catch (System.Exception e)
-            {
-                // A game update or an optional screen adapter must not take the plugin's
-                // direct hotkey features down with it. Harmony applies classes in sequence,
-                // so retain the compatible patches already installed; the failing target
-                // remains explicit in the log for repair.
+            var patched = 0;
+            foreach (var method in _harmony.GetPatchedMethods()) { patched++; }
+
+            // Always written, success or not: the count is the first thing to compare between
+            // two sessions when a feature that worked yesterday has gone quiet.
+            Log.LogInfo(
+                $"Accessibility patches applied to {patched} method(s). " +
+                $"failedClasses={failed.Count}" +
+                (failed.Count > 0 ? $" ({string.Join(", ", failed.ToArray())})" : string.Empty));
+
+            if (patched == 0)
                 Log.LogError(
-                    $"One or more accessibility patches failed; direct hotkeys remain active: {e}");
-            }
+                    "No methods were patched. Menu reading, dialogue and prompts will be " +
+                    "silent; only direct hotkeys will work.");
         }
 
         private void Update()
@@ -673,6 +803,12 @@ namespace CultAccess
             }
 
             ApplyPatchesOnce();
+
+            // Deliberately here and not in Awake. BepInEx loads plugins in sequence and runs
+            // each Awake as it goes, so an inventory taken in ours counts only the plugins that
+            // sort before us — measured 2026-09-17 as "others=1" in a log that went on to load
+            // two more. By the first Update the chainloader has finished.
+            Diagnostics.LoadedPlugins.LogInventoryOnce();
 
             if (!_bindingsDumped && LogGameBindings.Value && Time.unscaledTime >= _bindingDumpAt)
             {
@@ -959,6 +1095,9 @@ namespace CultAccess
             UI.TwitchAnnouncer.Shutdown();
             UI.TarotAnnouncer.Shutdown();
             UI.RadialMenuAnnouncer.Shutdown();
+            UI.SnowmanMinigameCues.Shutdown();
+            UI.ExtinguishMinigameCues.Shutdown();
+            UI.DrumMinigameCues.Shutdown();
             Status.PlayerStateAnnouncer.Shutdown();
             Status.OnboardingTracker.Shutdown();
             Status.DayCycleAnnouncer.Shutdown();
