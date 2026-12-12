@@ -36,8 +36,17 @@ namespace UnityEngine
     {
         public float x, y, z;
         public Vector3(float x, float y, float z = 0f) { this.x = x; this.y = y; this.z = z; }
+        public static Vector3 zero => new Vector3();
+        public static Vector3 operator +(Vector3 left, Vector3 right) =>
+            new Vector3(left.x + right.x, left.y + right.y, left.z + right.z);
+        public static Vector3 operator *(Vector3 value, float scale) =>
+            new Vector3(value.x * scale, value.y * scale, value.z * scale);
     }
-    public static class Mathf { public static float Sqrt(float value) => (float)Math.Sqrt(value); }
+    public static class Mathf
+    {
+        public static float Sqrt(float value) => (float)Math.Sqrt(value);
+        public static float Max(float left, float right) => Math.Max(left, right);
+    }
     public static class Time
     {
         public static int frameCount;
@@ -69,6 +78,24 @@ public sealed class PlayerFarming : UnityEngine.Component
 public sealed class PlayerPrisonerController : UnityEngine.Component
 {
     public bool GoToAndStopping;
+}
+public sealed class Door : UnityEngine.Component
+{
+    public enum Direction { North, East, South, West }
+    public Direction direction;
+    public UnityEngine.Transform PlayerPosition;
+    public float EntranceGoToDistance = 7f;
+    public UnityEngine.Vector3 GetDoorDirection()
+    {
+        switch (direction)
+        {
+            case Direction.East: return new UnityEngine.Vector3(-1f, 0f);
+            case Direction.West: return new UnityEngine.Vector3(1f, 0f);
+            case Direction.North: return new UnityEngine.Vector3(0f, -1f);
+            case Direction.South: return new UnityEngine.Vector3(0f, 1f);
+            default: return UnityEngine.Vector3.zero;
+        }
+    }
 }
 public static class InputManager
 {

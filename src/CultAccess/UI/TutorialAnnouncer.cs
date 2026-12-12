@@ -7,6 +7,7 @@ using CultAccess.Util;
 using HarmonyLib;
 using Rewired;
 using TMPro;
+using UnityEngine;
 using src.UI.InfoCards;
 using src.UI.Overlays.TutorialOverlay;
 
@@ -37,6 +38,37 @@ namespace CultAccess.UI
 
             var card = __instance.GetComponentInChildren<TutorialInfoCard>(true);
             Announce(card);
+        }
+
+        /// <summary>
+        /// The first combat rooms use a bespoke, textless control prompt instead of the
+        /// tutorial-card system above. It freezes scaled game time, then waits for a held
+        /// dodge input (or silently times out after three seconds). Announce at Play rather
+        /// than trying to scrape the icon: this is the point at which the prompt has taken
+        /// control, and action 16 gives us the player's live binding.
+        /// </summary>
+        [HarmonyPostfix]
+        [HarmonyPatch(typeof(UIDodgePromptTutorial), nameof(UIDodgePromptTutorial.Play))]
+        private static void AfterDodgePromptStarted()
+        {
+            AnnounceControlPrompt(
+                "dodge", 16, "dodge button",
+                binding => $"Combat paused. Hold {binding} to dodge");
+        }
+
+        /// <summary>
+        /// The intro chest spawns another bespoke prompt containing only the inventory
+        /// control glyph. Its Start coroutine waits indefinitely for Gameplay action 26, so
+        /// reading the inventory after it opens is too late: the inaccessible step is the
+        /// instruction that opens it.
+        /// </summary>
+        [HarmonyPostfix]
+        [HarmonyPatch(typeof(UIInventoryPromptOverlay), "Awake")]
+        private static void AfterInventoryPromptShown()
+        {
+            AnnounceControlPrompt(
+                "inventory", 26, "inventory button",
+                binding => $"Press {binding} to open inventory");
         }
 
         [HarmonyPostfix]
@@ -144,6 +176,21 @@ namespace CultAccess.UI
         {
             try { return Math.Max(1, card.NumPages + 1); }
             catch { return 1; }
+        }
+
+        private static void AnnounceControlPrompt(
+            string kind, int actionId, string fallback, Func<string, string> describe)
+        {
+            if (!Plugin.SpeechEnabled.Value) return;
+
+            var binding = BindingDump.KeyboardBindingsForAction(actionId);
+            if (binding.Length == 0) binding = fallback;
+            var spoken = describe(binding);
+
+            Plugin.Log.LogInfo(
+                $"[tutorial prompt] kind={kind} action={actionId} binding=\"{binding}\" " +
+                $"timeScale={Time.timeScale:0.###} spoken=\"{spoken}\"");
+            Speaker.Say(spoken, SpeechPriority.Now);
         }
     }
 }

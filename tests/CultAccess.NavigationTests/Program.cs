@@ -1,4 +1,6 @@
 using System;
+using CultAccess.Audio;
+using CultAccess.Combat;
 using CultAccess.Navigation;
 using CultAccess.Speech;
 using UnityEngine;
@@ -10,6 +12,43 @@ internal static class Program
 
     private static int Main()
     {
+        Run("scripted proximity conversation bypasses unavailable A star worker", () =>
+        {
+            Assert(!NavigationTargetPolicy.RequiresPathfinder(
+                    scriptedProximityConversation: true),
+                "the intro conversation must use its authored straight trigger corridor");
+            Assert(NavigationTargetPolicy.RequiresPathfinder(
+                    scriptedProximityConversation: false),
+                "ordinary targets must retain obstacle-aware A star routing");
+        });
+        Run("current room scope rejects old intro enemies", () =>
+        {
+            Assert(EnemyRoomScopeMath.Contains(
+                    x: -3.8f, y: -4.6f,
+                    minX: -10f, minY: -12f, maxX: 15f, maxY: 4f,
+                    margin: 3f),
+                "an enemy in the combat room must remain visible");
+            Assert(!EnemyRoomScopeMath.Contains(
+                    x: -0.3f, y: 18.3f,
+                    minX: -10f, minY: -12f, maxX: 15f, maxY: 4f,
+                    margin: 3f),
+                "an active actor in the previous intro room must be excluded");
+        });
+        Run("ordinary navigation preserves enemy beacon priority", () =>
+        {
+            Assert(
+                BeaconOwnership.Resolve(true, true, false) == BeaconOwner.Enemy,
+                "ordinary routes must not take the beacon away from an active enemy");
+        });
+        Run("intro altar navigation temporarily owns the shared beacon", () =>
+        {
+            Assert(
+                BeaconOwnership.Resolve(true, true, true) == BeaconOwner.Navigation,
+                "the intro altar route must be audible even while an enemy lock is stored");
+            Assert(
+                BeaconOwnership.Resolve(true, false, true) == BeaconOwner.Enemy,
+                "the stored enemy must resume when the tutorial route ends");
+        });
         Run("disconnected exit preserves refusal without enabling autowalk", () =>
         {
             Navigator.OnTrack = () =>
@@ -22,6 +61,90 @@ internal static class Program
             Assert(!Autowalk.Engaged, "autowalk must remain off");
             Assert(Speaker.Messages.Count == 1 && Speaker.Messages[0].StartsWith("No walkable route"),
                 "the refusal must be the only announcement");
+        });
+        Run("ordinary door keeps trigger aim and uses authored inside retreat", () =>
+        {
+            var trigger = new Transform { position = new Vector3(10f, 2f) };
+            var approach = new Transform { position = new Vector3(4f, 2f) };
+            var door = trigger.Add(new Door
+            {
+                PlayerPosition = approach,
+                direction = Door.Direction.East,
+                EntranceGoToDistance = 3f,
+            });
+            var aim = DoorPassage.Aim(door);
+            var path = DoorPassage.PathAim(door);
+            Assert(Near(aim.x, 10f) && Near(aim.y, 2f),
+                "the physical destination must remain the transition trigger");
+            Assert(Near(path.x, 1f) && Near(path.y, 2f),
+                "A* must use the same full inside retreat as world-map cancellation");
+            Assert(DoorPassage.HasPostPathApproach(door),
+                "a separate inside endpoint must continue through the trigger");
+        });
+        Run("custom door without player position preserves trigger endpoint", () =>
+        {
+            var trigger = new Transform { position = new Vector3(-3f, 7f) };
+            var door = trigger.Add(new Door());
+            var path = DoorPassage.PathAim(door);
+            Assert(Near(path.x, -3f) && Near(path.y, 7f),
+                "missing authored data must retain the previously working trigger target");
+            Assert(!DoorPassage.HasPostPathApproach(door),
+                "a single-endpoint door must not invent a direct continuation");
+        });
+        Run("door continuation does not reroute back to its inside endpoint", () =>
+        {
+            Assert(!RoutePlanarMath.ShouldRerouteExhausted(
+                    playerDistance: 5f,
+                    targetDistance: 0f,
+                    threshold: 4f,
+                    postPathApproach: true),
+                "expected movement through a door trigger must not invalidate its exhausted route");
+            Assert(RoutePlanarMath.ShouldRerouteExhausted(
+                    playerDistance: 5f,
+                    targetDistance: 0f,
+                    threshold: 4f,
+                    postPathApproach: false),
+                "leaving an ordinary route endpoint must still request a replacement route");
+            Assert(RoutePlanarMath.ShouldRerouteExhausted(
+                    playerDistance: 0f,
+                    targetDistance: 5f,
+                    threshold: 4f,
+                    postPathApproach: true),
+                "a moving physical target must still invalidate a doorway route");
+        });
+        Run("scripted conversation routes to the near edge of its trigger", () =>
+        {
+            var centre = new Vector3(10f, 20f, 0f);
+            var origin = new Vector3(10f, 0f, -1f);
+            var approach = ProximityTargetMath.ApproachPoint(
+                centre, origin, activationDistance: 4f);
+
+            Assert(Near(approach.x, 10f) && Near(approach.y, 16.25f),
+                "the route must stop just inside the near edge, not at the conversation object");
+            Assert(ProximityTargetMath.Contains(centre, approach, 4f),
+                "the chosen endpoint must actually start the scripted encounter");
+        });
+        Run("scripted conversation preserves a player already inside its trigger", () =>
+        {
+            var centre = new Vector3(10f, 20f, 0f);
+            var origin = new Vector3(11f, 18f, -1f);
+            var approach = ProximityTargetMath.ApproachPoint(
+                centre, origin, activationDistance: 4f);
+
+            Assert(Near(approach.x, origin.x) && Near(approach.y, origin.y),
+                "an already-triggering player must not be sent deeper into the scene");
+        });
+        Run("world-location door continues from path endpoint into trigger", () =>
+        {
+            Farming();
+            NavigatorPlayer.Player.position = new Vector3(1f, 2f);
+            _target.PathPosition = new Vector3(1f, 2f);
+            _target.AimPosition = new Vector3(10f, 2f);
+            _target.HasPostPathApproach = true;
+            RouteFollower.CurrentWaypoint = null;
+            Engage(); Tick();
+            Assert(Autowalk.Driving && Near(Autowalk.Horizontal, 1f) && Near(Autowalk.Vertical, 0f),
+                "route exhaustion at PlayerPosition must still drive into the real trigger");
         });
         Run("existing blocked guidance explains refusal again", () =>
         {

@@ -104,6 +104,7 @@ namespace CultAccess.Diagnostics
             foreach (var unit in team)
             {
                 if (unit == null || !unit.gameObject.activeInHierarchy) continue;
+                if (!Combat.CurrentRoomEnemyScope.Contains(unit)) continue;
                 if (unit.CurrentHP <= 0f) continue;
 
                 var distance = Vector2.Distance(origin, unit.transform.position);

@@ -133,6 +133,7 @@ namespace CultAccess.Audio
             foreach (var health in source)
             {
                 if (health == null || !health.gameObject.activeInHierarchy) continue;
+                if (!Combat.CurrentRoomEnemyScope.Contains(health)) continue;
                 if (health.CurrentHP <= 0f) continue;
                 if (Nearby.Contains(health)) continue;
                 if (Planar(health, origin) > radiusSquared) continue;

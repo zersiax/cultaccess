@@ -228,6 +228,22 @@ namespace CultAccess.Diagnostics
                 $"genericLabel=\"{Safe(interactionState.FirstLabel)}\"");
         }
 
+        public static void LogIntroDeathConversationScan(
+            PointOfInterest point,
+            IntroDeathSceneManager manager,
+            InteractionAvailability interactionState)
+        {
+            if (!Enabled || point == null || manager == null || interactionState == null) return;
+
+            Plugin.Log.LogInfo(
+                $"[scan scripted conversation] name=\"{Safe(point.Name)}\" " +
+                $"triggerCenter={Vector(IntroDeathConversationTarget.Centre(manager))} " +
+                $"triggerRadius={manager.ActivateDistance:0.00} " +
+                $"pathAim={Vector(point.PathPosition)} " +
+                $"startsAutomatically=True interactionEnabled={interactionState.ComponentEnabled} " +
+                $"genericAvailability={interactionState.Available}");
+        }
+
         /// <summary>
         /// Records the physical state behind an enterable building's doorway, so the next log
         /// can distinguish "the entrance was never scanned" from "it was scanned and reported
@@ -259,10 +275,17 @@ namespace CultAccess.Diagnostics
                                 controller.BlockingCollider.activeInHierarchy;
             var open = controller == null || controller.Open;
             var forced = controller != null && controller.ForcedLocked;
+            var pathAim = Navigation.DoorPassage.PathAim(door);
+            var playerPosition = door.PlayerPosition == null
+                ? "none"
+                : Vector(door.PlayerPosition.position);
 
             Plugin.Log.LogInfo(
                 $"[scan door] name=\"{Safe(name)}\" direction={door.direction} " +
                 $"connection={door.ConnectionType} world={Vector(door.transform.position)} " +
+                $"pathAim={Vector(pathAim)} playerPosition={playerPosition} " +
+                $"entranceGoToDistance={door.EntranceGoToDistance:0.00} " +
+                $"postPathApproach={Navigation.DoorPassage.HasPostPathApproach(door)} " +
                 $"controllerActive={controllerActive} open={open} forcedLocked={forced} " +
                 $"blockerActive={blockerActive} classifiedLocked={PointOfInterest.DoorIsLocked(door)} " +
                 $"classifiedUnavailable={PointOfInterest.DoorIsUnavailable(door)}");

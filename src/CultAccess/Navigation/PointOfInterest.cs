@@ -46,6 +46,7 @@ namespace CultAccess.Navigation
         internal Interaction_TempleBossDoor TempleBossDoor;
         internal Interaction_BaseDungeonDoor DungeonDoor;
         internal Interaction_WeaponSelectionPodium WeaponPodium;
+        internal IntroDeathSceneManager IntroDeathScene;
         internal Vector3? AimPositionOverride;
         internal bool IsReturnPassage;
         internal bool IsPendingRecruit;
@@ -59,28 +60,44 @@ namespace CultAccess.Navigation
         public bool Alive => Transform != null && Transform.gameObject.activeInHierarchy;
 
         /// <summary>
-        /// Interaction triggers are centred on ActivatorOffset. Doors transition from their
-        /// own trigger, so their transform is the destination rather than PlayerPosition,
-        /// which the game uses to place a player back inside after cancelling an exit UI.
+        /// Interaction triggers are centred on ActivatorOffset. Ordinary doors transition
+        /// from their own trigger; their separate inside retreat point is only the reachable A*
+        /// threshold, not arrival. Keeping those jobs separate also preserves world-location
+        /// exits, which must continue through the trigger after reaching that inside position.
         /// </summary>
         public Vector3 AimPosition =>
+            Door != null ? DoorPassage.Aim(Door) :
             DungeonDoor != null ? DungeonDoorPassage.Aim(DungeonDoor, CurrentDungeonDoorState) :
             BuildingEntranceTrigger != null ? BuildingEntrance.Aim(BuildingEntranceTrigger) :
             AimPositionOverride ??
             (Interaction != null ? Interaction.transform.position + Interaction.ActivatorOffset : Position);
 
         /// <summary>
-        /// Graph endpoint, which can differ from the physical arrival point. Open base
-        /// dungeon doors route to their reachable threshold, then continue through a
-        /// transition trigger whose centre is intentionally outside the connected graph.
+        /// Graph endpoint, which can differ from the physical arrival point. Ordinary room
+        /// doors and open base dungeon doors route to their game-authored reachable threshold,
+        /// then continue through a transition trigger whose centre may be outside the connected
+        /// graph. Ordinary doors use the same full inside retreat the game uses after cancelling
+        /// a world-location exit; PlayerPosition alone can still be on the isolated door area.
         /// </summary>
         public Vector3 PathPosition =>
-            DungeonDoor != null && CurrentDungeonDoorState.IsOpenPassage
+            Door != null
+                ? DoorPassage.PathAim(Door)
+                : DungeonDoor != null && CurrentDungeonDoorState.IsOpenPassage
                 ? DungeonDoorPassage.PathAim(DungeonDoor)
                 : AimPosition;
 
         internal bool HasPostPathApproach =>
-            DungeonDoor != null && CurrentDungeonDoorState.IsOpenPassage;
+            (Door != null && Availability == PoiAvailability.Available &&
+             DoorPassage.HasPostPathApproach(Door)) ||
+            (DungeonDoor != null && CurrentDungeonDoorState.IsOpenPassage);
+
+        /// <summary>
+        /// The One Who Waits trigger is a straight authored corridor available before the
+        /// regular PlayerFarming/A* lifecycle begins. Its scene manager's proximity circle is
+        /// the route authority; queued Seeker requests in this phase never receive callbacks.
+        /// </summary>
+        internal bool UsesDirectGuidance =>
+            !NavigationTargetPolicy.RequiresPathfinder(IntroDeathScene != null);
 
         internal bool IsAutomaticPassage =>
             BasePassageGate != null ||
@@ -197,6 +214,10 @@ namespace CultAccess.Navigation
                         WeaponPodium, CurrentInteractionState).Available
                         ? PoiAvailability.Available
                         : PoiAvailability.Unavailable;
+                // This conversation is activated by IntroDeathSceneManager's proximity
+                // radius. Its disabled Interaction is intentional and is never an E prompt.
+                if (IntroDeathScene != null)
+                    return PoiAvailability.Available;
                 if (IsPendingRecruit)
                     return PoiAvailability.Available;
                 if (Interaction != null)
@@ -259,6 +280,9 @@ namespace CultAccess.Navigation
                         description,
                         WeaponPodiumTarget.Inspect(WeaponPodium, CurrentInteractionState));
 
+                if (IntroDeathScene != null)
+                    return $"{description}, starts automatically when approached";
+
                 var status = CurrentInteractionState.SpeechStatus;
                 if (!string.IsNullOrEmpty(status)) return $"{description}, {status}";
             }
@@ -296,6 +320,10 @@ namespace CultAccess.Navigation
                 if (interactor != null) return interactor.CurrentInteraction == Interaction;
                 return Vector3.Distance(player.position, AimPosition) < Interaction.ActivateDistance;
             }
+
+            if (IntroDeathScene != null)
+                return IntroDeathConversationTarget.HasTriggered(
+                    IntroDeathScene, player.position);
 
             // Same arrival rule as a doorway: the trigger fires on contact, so reaching the
             // collider centre is the only condition that can truthfully apply.
@@ -338,6 +366,9 @@ namespace CultAccess.Navigation
                 return WeaponPodiumTarget.Arrival(
                     Name,
                     WeaponPodiumTarget.Inspect(WeaponPodium, CurrentInteractionState));
+
+            if (IntroDeathScene != null)
+                return $"At {Name}. The conversation starts automatically; no Interact key is needed.";
 
             if (BuildingEntranceTrigger != null)
                 return BuildingEntrance.Arrival(Name, BuildingEntranceTrigger);
