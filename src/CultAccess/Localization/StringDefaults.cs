@@ -154,12 +154,22 @@ namespace CultAccess.Localization
                 { "config.verbosity", "Detail level" },
                 {
                     "config.verbosity.detail",
-                    "How much is said about each menu item. Low is the label alone, normal adds " +
-                    "role, state and position, and diagnostic adds the object name for bug reports."
+                    "How much is said about each menu item. Low says the label alone. Normal adds " +
+                    "the role, the state and the position, and is the one to play with. " +
+                    "Diagnostic also ends every item with the game's internal name for it, such " +
+                    "as MMButton Resume. That is only for sending a bug report, so switch back " +
+                    "to normal afterwards. While it is on, the mod reminds you each time the " +
+                    "game starts."
                 },
                 { "config.verbosity_low", "low" },
                 { "config.verbosity_normal", "normal" },
-                { "config.verbosity_diagnostic", "diagnostic" },
+                { "config.verbosity_diagnostic", "diagnostic, for bug reports" },
+                { "startup.loaded", "Cult Access loaded, using {0}." },
+                {
+                    "startup.diagnostic_verbosity",
+                    "Detail level is on diagnostic, so every menu item ends with the game's " +
+                    "internal name. To play normally, set it back to normal under {0}, Speech."
+                },
                 { "config.braille", "Braille" },
                 {
                     "config.braille.detail",
@@ -727,6 +737,9 @@ namespace CultAccess.Localization
                 { "menu.button.comic", "Comic" },
                 { "menu.button.discord", "Join the Discord, opens your web browser" },
                 { "menu.button.report_bug", "Report a bug" },
+                { "menu.store", "Store" },
+                { "menu.store_ad", "{0}, button, {1}. Opens your web browser." },
+                { "menu.store_ad_plain", "{0}, button. Opens your web browser." },
                 { "pause.seed", "Seed {0}" },
 
                 // Achievements.
@@ -741,6 +754,21 @@ namespace CultAccess.Localization
                 { "inventory.section_empty", "{0}, none" },
                 { "inventory.section_one", "{0}, 1 kind" },
                 { "inventory.section_many", "{0}, {1} kinds" },
+
+                // Fishing.
+                { "fishing.start", "Fishing. {0} fish in the water. Hold {1} to charge the cast and let go to cast. While you hold, a steady tone means letting go now lands near a fish. {2} stops." },
+                { "fishing.start_auto", "Fishing. Auto Fish is on, so the game casts and reels for you. {0} stops." },
+                { "fishing.line_in", "Line in the water. Wait for a bite." },
+                { "fishing.fish_coming", "A fish is coming." },
+                { "fishing.nothing_near", "Nothing is near the hook. Hold {0} to reel in, then cast again." },
+                { "fishing.fish_on", "Fish on! Hold {0} to push the needle up and let go to let it fall. Keep it in the zone: a steady tone means inside, high beeps too high, low beeps too low." },
+                { "fishing.fish_on_auto", "Fish on! Auto Fish is reeling it in." },
+                { "fishing.slipping", "It's slipping away." },
+                { "fishing.caught", "Caught {0}!" },
+                { "fishing.a_fish", "a fish" },
+                { "fishing.got_away", "It got away." },
+                { "fishing.reeled_in", "Reeled in. Nothing bit." },
+                { "fishing.stopped", "Stopped fishing." },
             };
     }
 }

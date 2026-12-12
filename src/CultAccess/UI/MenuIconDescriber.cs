@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Reflection;
 using CultAccess.Localization;
 using CultAccess.Util;
@@ -7,6 +8,7 @@ using Lamb.UI;
 using Lamb.UI.MainMenu;
 using Lamb.UI.PauseMenu;
 using UnityEngine.UI;
+using TMPro;
 using src.UI.Menus.Achievements_Menu;
 
 namespace CultAccess.UI
@@ -28,6 +30,60 @@ namespace CultAccess.UI
             Resolve(typeof(UIPauseMenuController), "_discordButton");
         private static readonly FieldInfo PauseMenuBugReport =
             Resolve(typeof(UIPauseMenuController), "_bugReportButton");
+
+        private static readonly FieldInfo AdList = Resolve(typeof(MenuAdController), "ads");
+        private static readonly FieldInfo AdIndex = Resolve(typeof(MenuAdController), "index");
+        private static readonly FieldInfo AdButtonText = Resolve(typeof(MenuAdController), "buttonText");
+        private static readonly FieldInfo AdMessageTerm =
+            AccessTools.Field(typeof(MenuAdController.Ad), "messageTerm");
+
+        /// <summary>
+        /// The main menu's store banner (English only). It rotates through ads every ten seconds
+        /// by cross-fading two message slots, and both slots stay in the hierarchy, so the
+        /// generic reader read the outgoing ad and the incoming one together: "New Store Items!,
+        /// DLC Coming Soon!, Store, button" (public player's log). Only the current ad is read,
+        /// from the controller's own list, and pressing it opens a web page.
+        /// </summary>
+        internal static bool TryDescribeStoreAd(Selectable selectable, out string description)
+        {
+            description = null;
+            if (selectable == null) return false;
+
+            var ad = selectable.GetComponent<MenuAdController>();
+            if (ad == null) return false;
+
+            var button = string.Empty;
+            if (AdButtonText?.GetValue(ad) is TMP_Text text && text != null)
+                button = RichText.Clean(text.text);
+            if (button.Length == 0) button = Strings.Get("menu.store");
+
+            var message = RichText.TrimTrailingPunctuation(CurrentAdMessage(ad));
+            description = message.Length == 0
+                ? Strings.Format("menu.store_ad_plain", button)
+                : Strings.Format("menu.store_ad", button, message);
+            return true;
+        }
+
+        private static string CurrentAdMessage(MenuAdController controller)
+        {
+            try
+            {
+                if (!(AdList?.GetValue(controller) is IList ads) || ads.Count == 0) return string.Empty;
+                if (!(AdIndex?.GetValue(controller) is int index)) return string.Empty;
+                if (index < 0 || index >= ads.Count) return string.Empty;
+
+                // A built-in ad holds a localisation term, a downloaded one holds its text.
+                var term = AdMessageTerm?.GetValue(ads[index]) as string;
+                if (string.IsNullOrEmpty(term)) return string.Empty;
+
+                var translated = Translate(term);
+                return translated.Length > 0 ? translated : RichText.Clean(term);
+            }
+            catch (System.Exception)
+            {
+                return string.Empty;
+            }
+        }
 
         internal static bool TryDescribe(Selectable selectable, out string description)
         {

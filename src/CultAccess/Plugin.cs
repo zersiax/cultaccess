@@ -110,8 +110,9 @@ namespace CultAccess
             SpeechEnabled = Config.Bind("Speech", "Enabled", true,
                 "Master switch for all spoken output.");
             Verbosity = Config.Bind("Speech", "Verbosity", UI.Verbosity.Normal,
-                "Low: labels only. Normal: adds role, state and position. " +
-                "Diagnostic: adds component and object names, for reporting bugs.");
+                "Low: labels only. Normal: adds role, state and position; use this to play. " +
+                "Diagnostic: also adds component and object names to every item, for bug " +
+                "reports only. The mod reminds you at startup while it is on.");
             AnnounceMenuContext = Config.Bind("Speech", "AnnounceMenuContext", true,
                 "Say the menu name when focus moves into a different menu.");
             UnbindConflictingHotkeys = Config.Bind("Hotkeys", "UnbindConflictingHotkeys", true,
@@ -609,7 +610,17 @@ namespace CultAccess
 
             // Announce late enough that a screen reader has settled after the game's
             // own startup noise, but early enough to confirm the mod loaded at all.
-            Speaker.Say($"Cult Access loaded, using {Speaker.ProviderName}.");
+            Speaker.Say(Localization.Strings.Format("startup.loaded", Speaker.ProviderName));
+
+            // A public player played a whole session with every item ending in "[MMButton
+            // Resume]" because this was left on Diagnostic, and reported it as the mod talking
+            // nonsense. The setting's own description said what it was for; nobody reads that
+            // once it is set, so it is said where it is heard.
+            if (Verbosity.Value == UI.Verbosity.Diagnostic)
+                Speaker.Say(Localization.Strings.Format(
+                    "startup.diagnostic_verbosity",
+                    Util.RichText.Humanise(KeyConfigMenu.Value.ToString())),
+                    SpeechPriority.Queued);
         }
 
         /// <summary>

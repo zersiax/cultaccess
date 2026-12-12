@@ -131,6 +131,10 @@ namespace CultAccess.UI
             if (MenuIconDescriber.TryDescribe(selectable, out var achievementDescription))
                 return achievementDescription;
 
+            adapter = "store-ad";
+            if (MenuIconDescriber.TryDescribeStoreAd(selectable, out var storeDescription))
+                return storeDescription;
+
             // The settings tab row: a plain button that is really a tab.
             adapter = "settings-tab";
             if (SettingsDescriber.TryDescribeTabButton(selectable, out var tabDescription))
