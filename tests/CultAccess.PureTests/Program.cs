@@ -482,6 +482,7 @@ internal static class Program
         AssertLocalizationFiles();
         AssertCultStatus();
         AssertSeasonText();
+        AssertFollowerActions();
         AssertFollowerStatus();
 
         AudioTests.Run(Assert);
@@ -702,6 +703,54 @@ internal static class Program
             "winter carries its severity");
         Assert(SeasonText.Day("Spring", 1, 5, false, 2) == "Spring, day 1 of 5.",
             "spring has no severity");
+    }
+
+    private static void AssertFollowerActions()
+    {
+        string Say(string animation, string task, string name = "Bob", int count = 1)
+        {
+            var action = FollowerActionText.Match(animation, task);
+            return action == null ? null : FollowerActionText.Line(action.Value, task, name, count);
+        }
+
+        Assert(Say("Sick/chunder", "FollowerTask_Vomit") == "Bob is vomiting.",
+            "an action reads as name and participle");
+        Assert(Say("Sick/chunder-drunk-passout", "FollowerTask_Vomit") == "Bob is passed out drunk.",
+            "a longer animation name is matched before the prefix it starts with");
+        Assert(Say("Sick/chunder-drunk-wake", "FollowerTask_Vomit") == null,
+            "waking up after passing out is deliberately silent");
+        Assert(Say("Poop/stuck-in-poop-coprophiliac", "FollowerTask_StuckInPoo") == "Bob is stuck in poop.",
+            "prefix entries cover the trait variants");
+        Assert(Say("Sick/chunder", "FollowerTask_Vomit", count: 3) == "3 followers are vomiting.",
+            "a crowd is counted, not named");
+
+        Assert(Say("Reactions/react-laugh", "FollowerTask_ReactPoop") == "Bob reacts to the poop, laughing.",
+            "a reaction names what it is a reaction to");
+        Assert(Say("Reactions/react-cry", "FollowerTask_ReactCorpse", count: 4) ==
+               "4 followers react to a body, crying.",
+            "a crowd's reaction is counted");
+        Assert(Say("Reactions/react-spooked", "FollowerTask_ReactGhost") == "Bob reacts to a ghost, scared.",
+            "the ghost task is told apart by class, though it reports itself as ReactGrave");
+        Assert(Say("Reactions/react-laugh", "FollowerTask_StealBed") == null,
+            "a reaction with nothing to react to is not said");
+
+        Assert(Say("Insane/run-insane", "FollowerTask_Aflame") == "Bob is on fire.",
+            "a task-bound entry matches under its task");
+        Assert(Say("Insane/be-weird", "FollowerTask_Idle") == null,
+            "and not outside it");
+        Assert(Say("Scared/scared-scream", "FollowerTask_RunAwayFromLamb") == "Bob is running away from you.",
+            "the task can sharpen an animation");
+        Assert(Say("Scared/scared-scream", "FollowerTask_RunAway") == "Bob is running away in fear.",
+            "and the plain entry catches the rest");
+
+        Assert(Say("idle", "FollowerTask_Idle") == null && Say("Farming/add-seed", "FollowerTask_Farm") == null,
+            "everyday work is not on the list");
+        Assert(Say(null, "FollowerTask_Idle") == null, "no animation name, nothing said");
+
+        Assert(FollowerActionText.Relationship("Bob", "Ann", "Lovers") == "Bob and Ann are now lovers.",
+            "relationship changes name both followers");
+        Assert(FollowerActionText.Relationship("Bob", "Ann", "Strangers") == string.Empty,
+            "becoming strangers is not an event the game marks");
     }
 
     private static bool Near(float? actual, float expected) =>

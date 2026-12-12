@@ -220,8 +220,9 @@ namespace CultAccess.Status
                 case WorshipperBubble.SPEECH_TYPE.FOLLOWERMEAT:
                     return Localization.Strings.Get("follower.bubble_meat");
                 default:
-                    // LOVE, ENEMIES, FRIENDS and the four BOSSCROWN variants are flavour: two
-                    // followers gossiping, or one admiring the Crown. Nothing to act on.
+                    // LOVE, ENEMIES, FRIENDS and the four BOSSCROWN variants are not requests.
+                    // The relationship changes behind the first three are said by
+                    // FollowerActionAnnouncer, from the game's own relationship event.
                     return string.Empty;
             }
         }

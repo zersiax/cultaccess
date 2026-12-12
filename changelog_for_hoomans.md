@@ -4,6 +4,16 @@ What is this world coming to that we split these up. Anyway:
 
 ## 0.3.2
 
+### What your followers are up to
+
+Not tested yet, so tell me if it gets chatty.
+
+* Followers near you get described when they do something you'd only see: throwing up, pooping on the ground, stuck in poop, wrecking a building, sneaking around, plotting, on fire, and so on.
+* You also hear how they react to stuff, like "Bob reacts to a body, laughing." That's how you spot their traits.
+* New friends, lovers and enemies get announced.
+* Work, sleep, meals and rituals are left out, because that would never stop.
+* F2, Speech: turn it off, or change how close a follower has to be. Default is 10 metres.
+
 ### Fishing
 
 * Fishing talks now. It tells you how many fish are in the water, then every step: line in, a fish is coming, it lost interest, fish on, caught, got away.

@@ -90,6 +90,14 @@ namespace CultAccess.UI
                 "config.cult_in_where_am_i", Plugin.AnnounceCultInWhereAmI));
             page.Add(ConfigItems.Toggle(
                 "config.follower_requests", Plugin.AnnounceFollowerRequests));
+            page.Add(ConfigItems.Toggle(
+                "config.follower_actions", Status.FollowerActionAnnouncer.Enabled));
+            page.Add(ConfigItems.Metres(
+                "config.follower_action_range",
+                () => Status.FollowerActionAnnouncer.Range.Value,
+                value => Status.FollowerActionAnnouncer.Range.Value = value,
+                Status.FollowerActionAnnouncer.MinimumRange,
+                Status.FollowerActionAnnouncer.MaximumRange));
             page.Add(ConfigItems.Toggle("config.combat_state",
                 CombatConfiguration.AnnounceCombatState));
 

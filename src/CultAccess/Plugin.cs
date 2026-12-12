@@ -316,6 +316,7 @@ namespace CultAccess
             EnemyRange = Config.Bind("Combat", "EnemyRange", 30f,
                 "How far to look for enemies, in world units.");
             Combat.CombatConfiguration.Bind(Config);
+            Status.FollowerActionAnnouncer.Bind(Config);
             Audio.AudioConfiguration.Bind(Config);
 
             AutoReadPanels = Config.Bind("Speech", "AutoReadPanels", true,
@@ -583,6 +584,7 @@ namespace CultAccess
             Navigation.FollowerTargetRefresh.Initialize();
             Status.DayCycleAnnouncer.Initialize();
             Status.SeasonAnnouncer.Initialize();
+            Status.FollowerActionAnnouncer.Initialize();
 
             _harmony = new Harmony(Guid);
 
@@ -895,6 +897,10 @@ namespace CultAccess
             Status.CultStatusAnnouncer.Tick();
             Diagnostics.FrameBudget.End("status.cult", scope);
 
+            scope = Diagnostics.FrameBudget.Begin();
+            Status.FollowerActionAnnouncer.Tick();
+            Diagnostics.FrameBudget.End("status.follower_actions", scope);
+
             Diagnostics.FrameBudget.End("status", statusStarted);
 
             var targetsStarted = Diagnostics.FrameBudget.Begin();
@@ -1116,6 +1122,7 @@ namespace CultAccess
             Status.OnboardingTracker.Shutdown();
             Status.DayCycleAnnouncer.Shutdown();
             Status.SeasonAnnouncer.Shutdown();
+            Status.FollowerActionAnnouncer.Shutdown();
             Status.ChoreProgressTracker.Shutdown();
             Status.CultStatusAnnouncer.Shutdown();
             Status.FollowerAttentionAnnouncer.Shutdown();

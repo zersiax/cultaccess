@@ -21,6 +21,20 @@ particular is written from the game's code alone.
 
 ### Added
 
+- **Follower actions.** What nearby followers visibly do, where the game shows it only as an
+  animation: vomiting, pooping on the ground, stuck in poop, wrecking a building, jeering,
+  plotting, sneaking around, praying suspiciously, trying to break out of the stocks, on fire,
+  running away, chasing another follower, existential dread, a tantrum, floating with sin,
+  passed out drunk; and reactions with what they react to ("Bob reacts to a body, laughing"),
+  which give away traits. Relationship changes are said too ("Bob and Ann are now lovers").
+  Work, sleep, meals, leisure and rituals are left out. Hooked at `Follower.SetBodyAnimation`,
+  the one path every follower body animation takes, with the follower's task for context.
+  Settings: on or off, and a range (10 metres by default, 2 to 40). A crowd doing the same
+  thing is one line, the same follower and action wait a minute, any follower waits 8 seconds
+  after being described, and nothing is said in the 3 seconds after a scene loads. Not yet
+  heard. The log records each animation and task pair once, with whether the animation
+  carries a sound of its own, read from the follower rig (`[follower sounds]`): the game
+  attaches follower sounds in the prefab, so the code cannot say which animations are silent.
 - **Fishing.** Every phase is spoken, since the game says none of them in words: the start,
   with the number of fish in the water and the keys; line in; a fish coming; nothing near the
   hook after 2.5 seconds; the fish losing interest; fish on; slipping, when the catch meter falls below a quarter; caught,
