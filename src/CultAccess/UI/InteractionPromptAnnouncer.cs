@@ -45,6 +45,7 @@ namespace CultAccess.UI
         private static readonly Dictionary<int, int> LastInteractionByIndicator = new Dictionary<int, int>();
         private static readonly Dictionary<int, Pending> PendingByIndicator = new Dictionary<int, Pending>();
         private static readonly List<int> Due = new List<int>();
+        private static readonly Dictionary<int, string> ParkedTextByIndicator = new Dictionary<int, string>();
 
         [HarmonyPostfix]
         [HarmonyPatch(typeof(Indicator), "Update")]
@@ -60,6 +61,22 @@ namespace CultAccess.UI
                 __instance.Fourthtext);
 
             var id = __instance.GetInstanceID();
+
+            // Parked: the game moves an indicator it is not using to x 9999, off every screen,
+            // and its own IsActive is that test. A parked indicator is invisible, so whatever
+            // it holds is not a prompt. That is where the developer placeholder
+            // "asdasdasdasdasdasdasdasddfdsfdsfdsf" came from: the prefab's text, rendered
+            // before any interaction wrote to it, on an indicator created while loading a
+            // room (heard twice in the 0.2.9 log, both times with no interaction at all).
+            // Forgotten rather than recorded, so the first real prompt it shows still speaks.
+            if (!__instance.IsActive)
+            {
+                Forget(id);
+                LogParked(id, __instance, renderedPrompt);
+                return;
+            }
+
+            ParkedTextByIndicator.Remove(id);
 
             if (renderedPrompt == null)
             {
@@ -144,6 +161,21 @@ namespace CultAccess.UI
             };
         }
 
+        /// <summary>
+        /// Evidence that the parked test is what silenced something: each distinct text a
+        /// parked indicator holds is logged once. Log only, never spoken.
+        /// </summary>
+        private static void LogParked(int id, Indicator indicator, string text)
+        {
+            if (!Plugin.LogNavigation.Value || text == null) return;
+            if (ParkedTextByIndicator.TryGetValue(id, out var logged) && logged == text) return;
+            ParkedTextByIndicator[id] = text;
+
+            Plugin.Log.LogInfo(
+                $"[interaction prompt] parked, not spoken indicator=\"{indicator.gameObject.name}\" " +
+                $"text=\"{text}\"");
+        }
+
         /// <summary>Type and object name of an interaction, or a marker when there is none.</summary>
         private static string Identify(Interaction interaction)
         {
@@ -181,6 +213,7 @@ namespace CultAccess.UI
 
         internal static void Reset()
         {
+            ParkedTextByIndicator.Clear();
             LastPromptByIndicator.Clear();
             LastInteractionByIndicator.Clear();
             PendingByIndicator.Clear();

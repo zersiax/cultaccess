@@ -73,13 +73,8 @@ namespace CultAccess.Building
             return spoken;
         }
 
-        public static string Name(StructureBrain.TYPES type)
-        {
-            var raw = StructuresData.LocalizedName(type);
-            if (RichText.IsUsableLocalization(raw, $"Structures/{type}"))
-                return RichText.Clean(raw);
-            return RichText.Humanise(type.ToString());
-        }
+        public static string Name(StructureBrain.TYPES type) =>
+            Localization.GameNames.Structure(type);
 
         private static string PlacementState(PlacementRegion region, PlacementTile tile)
         {
@@ -199,13 +194,8 @@ namespace CultAccess.Building
                 : $"{StructureName(cell.ObjectOnTile)} in the way";
         }
 
-        private static string StructureName(StructureBrain.TYPES type)
-        {
-            var localized = StructuresData.LocalizedName(type);
-            return RichText.IsUsableLocalization(localized, $"Structures/{type}")
-                ? RichText.Clean(localized)
-                : RichText.Humanise(type.ToString());
-        }
+        private static string StructureName(StructureBrain.TYPES type) =>
+            Localization.GameNames.Structure(type);
 
         /// <summary>The footprint, defaulting to a single cell when it cannot be read.</summary>
         internal static Vector2Int Bounds(PlacementRegion region)

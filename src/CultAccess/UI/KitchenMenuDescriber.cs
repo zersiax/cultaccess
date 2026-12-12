@@ -165,19 +165,7 @@ namespace CultAccess.UI
                 "recipe", transform.GetSiblingIndex(), parent.childCount);
         }
 
-        private static string ItemName(InventoryItem.ITEM_TYPE type)
-        {
-            try
-            {
-                var localized = RichText.Clean(InventoryItem.LocalizedName(type));
-                return RichText.IsUsableLocalization(localized, $"Inventory/{type}")
-                    ? localized
-                    : RichText.Humanise(type.ToString());
-            }
-            catch
-            {
-                return RichText.Humanise(type.ToString());
-            }
-        }
+        private static string ItemName(InventoryItem.ITEM_TYPE type) =>
+            Localization.GameNames.Item(type);
     }
 }

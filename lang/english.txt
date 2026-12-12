@@ -457,3 +457,30 @@ autowalk.blocked_plain = Autowalk stopped. Scenery is in the way; step around it
 # Appended to a walking instruction when the wall sonar is already in contact the
 # way that instruction points.
 route.blocked = Blocked that way.
+
+# The game's own menus. {0} is a tab name such as Graphics, {1} its position, {2} how many.
+menu.tab = {0} tab, {1} of {2}
+menu.tab_selected = {0} tab, selected, {1} of {2}
+# Said when the previous-tab or next-tab key is pressed and there is no tab that way.
+menu.first_tab = First tab.
+menu.last_tab = Last tab.
+# Buttons the game draws only as a picture.
+menu.button.comic = Comic
+menu.button.discord = Join the Discord, opens your web browser
+menu.button.report_bug = Report a bug
+# The number in the corner of the pause menu. {0} is the number.
+pause.seed = Seed {0}
+
+# Achievements. {0} is the achievement's name, {1} its position, {2} how many.
+achievement.unlocked = {0}, unlocked, {1} of {2}
+achievement.locked = {0}, locked, {1} of {2}
+# {0} is one of the two lines above, {1} the achievement's description.
+achievement.with_description = {0}. {1}
+
+# The inventory page's three sections. {0} is a section name, {1} how many kinds of thing.
+inventory.currency = Currency and resources
+inventory.food = Food
+inventory.items = Items
+inventory.section_empty = {0}, none
+inventory.section_one = {0}, 1 kind
+inventory.section_many = {0}, {1} kinds

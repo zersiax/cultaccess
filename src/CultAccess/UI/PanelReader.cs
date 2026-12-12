@@ -1,10 +1,13 @@
 using System.Collections.Generic;
+using System.Reflection;
+using CultAccess.Localization;
 using CultAccess.Speech;
 using CultAccess.Util;
 using HarmonyLib;
 using Lamb.UI;
 using Lamb.UI.DeathScreen;
 using Lamb.UI.Menus.DoctrineChoicesMenu;
+using Lamb.UI.PauseMenu;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -27,6 +30,9 @@ namespace CultAccess.UI
     [HarmonyPatch]
     public static class PanelReader
     {
+        private static readonly FieldInfo PauseSeedField =
+            AccessTools.Field(typeof(UIPauseMenuController), "_seedText");
+
         private static UIMenuBase _pending;
         private static float _dueAt;
 
@@ -68,6 +74,12 @@ namespace CultAccess.UI
             // the opening context and the live highlighted option.
             if (RadialMenuAnnouncer.IsSupported(__instance)) return;
 
+            // The pause menu's only prose is an edition badge, the run's seed and the
+            // controller prompts, and the seed is a different ten-digit number every run.
+            // Heard on every pause in a public player's log ("Pilgrim Edition, 1753759045,
+            // Accept, Back"); the panel key still reads it, with the seed labelled.
+            if (__instance is UIPauseMenuController) return;
+
             _pending = __instance;
             _dueAt = Time.unscaledTime + AnnounceDelaySeconds;
         }
@@ -93,6 +105,16 @@ namespace CultAccess.UI
             if (CultPageDescriber.TryDescribePanel(menu, out var cultPage))
             {
                 Speaker.Say(cultPage, SpeechPriority.Queued);
+                return;
+            }
+
+            // The inventory's section headings and its "nothing here" lines are separate
+            // texts, and two empty sections share the same wording, so the collector merged
+            // them into "Currency, Food, No Inventory Items, Items": no way to tell which
+            // section was the empty one, or that both were.
+            if (InventoryMenuDescriber.TryDescribePanel(menu, out var inventory))
+            {
+                Speaker.Say(inventory, SpeechPriority.Queued);
                 return;
             }
 
@@ -179,6 +201,12 @@ namespace CultAccess.UI
                 return;
             }
 
+            if (InventoryMenuDescriber.TryDescribePanel(menu, out var inventory))
+            {
+                Speaker.Say(inventory);
+                return;
+            }
+
             // The whole knucklebones board. Six columns and two totals is more than anyone
             // holds between turns, and the opponent simply looks at it.
             if (KnucklebonesDescriber.TryDescribeBoard(menu, out var board))
@@ -211,6 +239,9 @@ namespace CultAccess.UI
         private static string CollectBodyText(UIMenuBase menu)
         {
             var parts = new List<string>();
+            var seed = menu is UIPauseMenuController && PauseSeedField != null
+                ? PauseSeedField.GetValue(menu) as TMP_Text
+                : null;
 
             foreach (var text in menu.GetComponentsInChildren<TMP_Text>(false))
             {
@@ -218,6 +249,10 @@ namespace CultAccess.UI
 
                 var clean = RichText.Clean(text.text);
                 if (clean.Length == 0) continue;
+
+                // A bare ten-digit number means nothing read aloud; on screen it sits where
+                // bug reports ask for it.
+                if (text == seed) clean = Strings.Format("pause.seed", clean);
                 if (parts.Contains(clean)) continue;
 
                 parts.Add(clean);

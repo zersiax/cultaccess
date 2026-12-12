@@ -1030,6 +1030,8 @@ namespace CultAccess
             }
 
             var uiStarted = Diagnostics.FrameBudget.Begin();
+            // Before the panel reader, so a menu's focused control is heard before its prose.
+            UI.FocusAnnouncer.Tick();
             UI.PanelReader.Tick();
             UI.InteractionPromptAnnouncer.Tick();
             UI.NotificationAnnouncer.Tick();

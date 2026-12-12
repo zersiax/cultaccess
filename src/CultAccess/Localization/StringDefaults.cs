@@ -718,6 +718,29 @@ namespace CultAccess.Localization
                     "parts of the mod that run inside the game's own code, so if these numbers stay " +
                     "small while the game still stutters, that is worth knowing too."
                 },
+
+                // The game's own menus: tabs, and buttons it draws only as pictures.
+                { "menu.tab", "{0} tab, {1} of {2}" },
+                { "menu.tab_selected", "{0} tab, selected, {1} of {2}" },
+                { "menu.first_tab", "First tab." },
+                { "menu.last_tab", "Last tab." },
+                { "menu.button.comic", "Comic" },
+                { "menu.button.discord", "Join the Discord, opens your web browser" },
+                { "menu.button.report_bug", "Report a bug" },
+                { "pause.seed", "Seed {0}" },
+
+                // Achievements.
+                { "achievement.unlocked", "{0}, unlocked, {1} of {2}" },
+                { "achievement.locked", "{0}, locked, {1} of {2}" },
+                { "achievement.with_description", "{0}. {1}" },
+
+                // The inventory page's three sections.
+                { "inventory.currency", "Currency and resources" },
+                { "inventory.food", "Food" },
+                { "inventory.items", "Items" },
+                { "inventory.section_empty", "{0}, none" },
+                { "inventory.section_one", "{0}, 1 kind" },
+                { "inventory.section_many", "{0}, {1} kinds" },
             };
     }
 }

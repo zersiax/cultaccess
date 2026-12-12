@@ -49,14 +49,13 @@ namespace CultAccess.Localization
                 string word;
                 try
                 {
-                    var localized = InventoryItem.LocalizedName(type);
-                    if (!RichText.IsUsableLocalization(localized, $"Inventory/{type}"))
+                    // Through GameNames so a meal's icon reads as the meal's own name.
+                    word = GameNames.ItemOrNull(type);
+                    if (word == null)
                     {
                         unnamed++;
                         continue;
                     }
-
-                    word = RichText.Clean(localized);
                 }
                 catch (Exception)
                 {

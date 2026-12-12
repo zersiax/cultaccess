@@ -29,10 +29,45 @@ namespace CultAccess.UI
         /// <summary>Announce the menu title when focus moves into a different menu.</summary>
         public static bool AnnounceMenuContext = true;
 
+        private static UINavigatorNew _pendingNavigator;
+        private static int _pendingFrame;
+
+        /// <summary>
+        /// Focus is read one frame after it moves, not at the moment it moves.
+        ///
+        /// A menu selects its default control before it fills its controls in: the game's
+        /// <c>Show</c> runs <c>SetActiveStateForMenu</c>, which selects, and only then
+        /// <c>OnShowStarted</c>, which writes the saved settings into the controls. Read at
+        /// once, Settings opened on "Vibration Intensity, slider, 1%" while the game was a
+        /// line later setting it to 100% (first 0.3.0 session, December 2026), and the
+        /// achievement tiles have not yet been told whether they are unlocked. One frame
+        /// later everything the menu does on opening has been done, and a frame is far below
+        /// anything audible. If focus moves again within that frame, only where it ends up
+        /// is read.
+        /// </summary>
         internal static void OnNavigated(UINavigatorNew navigator)
         {
             if (navigator == null || !Plugin.SpeechEnabled.Value) return;
 
+            _pendingNavigator = navigator;
+            _pendingFrame = Time.frameCount;
+        }
+
+        /// <summary>Driven from the plugin's update; reads a focus change from an earlier frame.</summary>
+        internal static void Tick()
+        {
+            if (_pendingNavigator == null) return;
+            if (Time.frameCount <= _pendingFrame) return;
+
+            var navigator = _pendingNavigator;
+            _pendingNavigator = null;
+            if (navigator == null || !Plugin.SpeechEnabled.Value) return;
+
+            Announce(navigator);
+        }
+
+        private static void Announce(UINavigatorNew navigator)
+        {
             Selectable selectable;
             try
             {
@@ -173,6 +208,10 @@ namespace CultAccess.UI
         /// <summary>Forget cached focus so the next navigation re-announces in full.</summary>
         internal static void Reset()
         {
+            // Not the pending read. Clear can run in the same frame as the selection that
+            // follows it (a settings tab hiding as the next one opens), and that selection is
+            // the one to read. The read fetches the navigator's focus when it runs, so a menu
+            // that closed in between finds nothing and says nothing.
             _lastAnnounced = null;
             _lastMenuName = null;
         }

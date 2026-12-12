@@ -125,12 +125,26 @@ namespace CultAccess.UI
             if (WorldMapDescriber.TryDescribe(selectable, out var worldMapDescription))
                 return worldMapDescription;
 
+            // Achievement tiles: an icon whose name and description live in the game's
+            // localisation, keyed by an ID the generic reader was reading out instead.
+            adapter = "achievement";
+            if (MenuIconDescriber.TryDescribe(selectable, out var achievementDescription))
+                return achievementDescription;
+
+            // The settings tab row: a plain button that is really a tab.
+            adapter = "settings-tab";
+            if (SettingsDescriber.TryDescribeTabButton(selectable, out var tabDescription))
+                return tabDescription;
+
             adapter = "generic";
             var parts = new List<string>(4);
 
             // A value control's own value text is left out of its label; the state below reads
             // the value once, as the game displays it.
             var label = ExtractLabel(selectable, ControlValueText.Owned(selectable));
+
+            // Picture-only buttons have no text to extract; the mod supplies their name.
+            if (label.Length == 0) label = MenuIconDescriber.IconButtonLabel(selectable);
             if (label.Length > 0) parts.Add(label);
 
             if (Verbosity != Verbosity.Low)

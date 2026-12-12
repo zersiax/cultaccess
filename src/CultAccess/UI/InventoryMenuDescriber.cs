@@ -126,6 +126,48 @@ namespace CultAccess.UI
         }
 
         /// <summary>
+        /// The inventory page as its three sections, each with how many kinds of thing it
+        /// holds. Read from the same lists the entries' positions come from, so the counts
+        /// agree with "item 1 of 3" on the entries themselves.
+        /// </summary>
+        internal static bool TryDescribePanel(UIMenuBase menu, out string description)
+        {
+            description = string.Empty;
+            if (menu == null) return false;
+
+            var inventory = menu as InventoryMenu ?? menu.GetComponentInChildren<InventoryMenu>(false);
+            if (inventory == null) return false;
+
+            var sections = new[]
+            {
+                Section(CurrencyItemsField, inventory, "inventory.currency"),
+                Section(FoodItemsField, inventory, "inventory.food"),
+                Section(OtherItemsField, inventory, "inventory.items"),
+            };
+
+            description = string.Join(". ", sections) + ".";
+            return true;
+        }
+
+        private static string Section(FieldInfo field, InventoryMenu menu, string nameKey)
+        {
+            var name = Localization.Strings.Get(nameKey);
+            var count = 0;
+            try
+            {
+                count = (field?.GetValue(menu) as List<GenericInventoryItem>)?.Count ?? 0;
+            }
+            catch (Exception e)
+            {
+                Plugin.Log.LogWarning($"Could not count inventory section {nameKey}: {e.Message}");
+            }
+
+            if (count == 0) return Localization.Strings.Format("inventory.section_empty", name);
+            if (count == 1) return Localization.Strings.Format("inventory.section_one", name);
+            return Localization.Strings.Format("inventory.section_many", name, count);
+        }
+
+        /// <summary>
         /// <paramref name="menu"/> may be null: the same entry component is used by the item
         /// selector overlay, which has no <see cref="InventoryMenu"/> above it.
         ///
@@ -287,20 +329,8 @@ namespace CultAccess.UI
                 ? CharacterMenu.OpeningPlayerFarming
                 : PlayerFarming.Instance;
 
-        private static string ItemName(InventoryItem.ITEM_TYPE type)
-        {
-            try
-            {
-                var localized = RichText.Clean(InventoryItem.LocalizedName(type));
-                return RichText.IsUsableLocalization(localized, $"Inventory/{type}")
-                    ? localized
-                    : RichText.Humanise(type.ToString());
-            }
-            catch
-            {
-                return RichText.Humanise(type.ToString());
-            }
-        }
+        private static string ItemName(InventoryItem.ITEM_TYPE type) =>
+            Localization.GameNames.Item(type);
 
         private static string PageKeys()
         {

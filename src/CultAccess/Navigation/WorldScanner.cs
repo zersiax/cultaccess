@@ -247,6 +247,19 @@ namespace CultAccess.Navigation
         /// </summary>
         private static bool IsCharacter(Transform transform)
         {
+            // Ambient scenery: a rig whose only behaviour is a randomly chosen idle loop, with
+            // no health or state machine of its own, borrows both from whatever it is parented
+            // under. Three "Spine GameObject (Fire)" flames in the intro were listed as
+            // characters that way (0.2.9 log, October 2026).
+            if (transform.GetComponent<SpineRandomAnimationPicker>() != null &&
+                transform.GetComponent<Health>() == null &&
+                transform.GetComponent<StateMachine>() == null)
+            {
+                if (LogUnnamedCharacters)
+                    Plugin.Log.LogInfo($"[scan] ambient rig skipped \"{transform.name}\"");
+                return false;
+            }
+
             if (transform.GetComponentInParent<Health>() != null) return true;
             if (transform.GetComponentInParent<StateMachine>() != null) return true;
             return false;

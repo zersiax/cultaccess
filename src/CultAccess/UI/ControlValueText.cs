@@ -24,6 +24,7 @@ namespace CultAccess.UI
         private static FieldInfo _selectorText;
         private static FieldInfo _selectorHelper;
         private static FieldInfo _sliderText;
+        private static FieldInfo _sliderFormat;
         private static bool _resolved;
 
         /// <summary>Value texts owned by this control, to leave out of its label. Never null.</summary>
@@ -47,11 +48,40 @@ namespace CultAccess.UI
             return owned;
         }
 
-        /// <summary>The slider's value exactly as the game displays it, or empty.</summary>
+        /// <summary>
+        /// The slider's value exactly as the game displays it, or empty.
+        ///
+        /// Worked out the way <c>MMSlider.Update</c> writes its value text, not read from that
+        /// text. Update runs once a frame, so the text lags the value by up to a frame, and
+        /// both places that ask are inside that frame: an adjustment is announced right after
+        /// the key moved the value, and a menu's first control right after the menu filled its
+        /// controls in. Reading the text, 0.3.0 opened Settings on "Vibration Intensity, 1%" for
+        /// a slider at 100% (logged), and by the same timing would announce each adjustment as
+        /// the value before it (read from the code, not yet heard).
+        /// </summary>
         internal static string SliderDisplay(MMSlider slider)
         {
             Resolve();
-            if (slider == null || _sliderText == null) return string.Empty;
+            if (slider == null) return string.Empty;
+
+            if (_sliderFormat != null && _sliderFormat.GetValue(slider) is MMSlider.ValueDisplayFormat format)
+            {
+                var value = slider.value;
+                switch (format)
+                {
+                    case MMSlider.ValueDisplayFormat.Percentage:
+                        return $"{value}%";
+                    case MMSlider.ValueDisplayFormat.RawValue:
+                        return value.ToString();
+                    default:
+                        return slider.GetCustomDisplayFormat == null
+                            ? string.Empty
+                            : Util.RichText.Clean(slider.GetCustomDisplayFormat(value));
+                }
+            }
+
+            // The format could not be read: the text is right except within a frame of a change.
+            if (_sliderText == null) return string.Empty;
             var text = _sliderText.GetValue(slider) as TMP_Text;
             return text == null ? string.Empty : Util.RichText.Clean(text.text);
         }
@@ -69,6 +99,7 @@ namespace CultAccess.UI
             _selectorText = Lookup(typeof(MMHorizontalSelector), "_text");
             _selectorHelper = Lookup(typeof(MMHorizontalSelector), "_textHelper");
             _sliderText = Lookup(typeof(MMSlider), "_valueText");
+            _sliderFormat = Lookup(typeof(MMSlider), "_valueDisplayFormat");
         }
 
         private static FieldInfo Lookup(System.Type type, string name)
