@@ -50,8 +50,8 @@ fixes below are built and unit-tested but not yet heard in game.
 - **The pause menu no longer reads its prose on opening.** That prose is an edition badge, the
   run's seed (a different ten-digit number every run) and the controller prompts. The panel key
   still reads it, with the seed labelled "Seed 1753759045".
-- **Meals are named as the cooking menu names them.** A meal on the ground was "MEAL BERRIES" (a
-  placeholder in the game's structure names) and its icon in objective text was "Meal Berries",
+- **Meals are named as the cooking menu names them.** A meal on the ground was "MEAL BERRIES"
+  (from the structure-name path) and its icon in objective text was "Meal Berries",
   so an objective read "Cook a Meal Meal Berries". Both now use the cooking name, "Basic Berry
   Bowl". One helper (`GameNames`) now serves the scanner, building placement, inventory, kitchen
   and the icon vocabulary.

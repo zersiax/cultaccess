@@ -8,12 +8,11 @@ namespace CultAccess.Localization
     /// wrong for one family of things: cooked meals.
     ///
     /// The cooking menu names a meal from <c>CookingData/&lt;type&gt;/Name</c> ("Basic Berry
-    /// Bowl"). The <c>Structures/</c> term for the same meal lying on the ground is a
-    /// developer placeholder that reads as "MEAL BERRIES", and the <c>Inventory/</c> term is
-    /// missing altogether, so the icon cleaner fell back to the sprite's own name and an
-    /// objective came out as "Cook a Meal Meal Berries". Both were heard in a player's log in
-    /// December 2026. Asking the cooking table first for anything that is a meal gives every
-    /// path the name the cooking menu already uses.
+    /// Bowl"). The same meal lying on the ground came out of the <c>Structures/</c> path as
+    /// "MEAL BERRIES", and its icon had no usable <c>Inventory/</c> name, so the icon cleaner
+    /// fell back to the sprite's own name and an objective read "Cook a Meal Meal Berries".
+    /// Both were heard in a player's log in December 2026. Asking the cooking table first for
+    /// anything that is a meal gives every path the name the cooking menu already uses.
     /// </summary>
     internal static class GameNames
     {
