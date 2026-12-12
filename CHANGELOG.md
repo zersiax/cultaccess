@@ -48,6 +48,9 @@ particular is written from the game's code alone.
 - **Store banner.** The main menu's store banner rotates ads every ten seconds by cross-fading
   two message slots, and both were read: "New Store Items!, DLC Coming Soon!, Store, button". It
   now reads only the current ad, its button text, and that it opens the web browser.
+- **DLC list.** A pack you don't own says so and that pressing it opens its store page in the
+  Steam overlay; it read only as "Pilgrim Edition, button". A pack you own is greyed out by the
+  game and does not take focus; if it ever does, it reads "owned".
 - **Detail level wording.** The diagnostic value reads "diagnostic, for bug reports", and the
   setting's description says to switch back to normal afterwards.
 - **Spoken text through the catalogue.** Control roles and states (on, off, button, slider,

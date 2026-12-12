@@ -740,6 +740,8 @@ namespace CultAccess.Localization
                 { "menu.store", "Store" },
                 { "menu.store_ad", "{0}, button, {1}. Opens your web browser." },
                 { "menu.store_ad_plain", "{0}, button. Opens your web browser." },
+                { "menu.dlc_owned", "{0}, owned" },
+                { "menu.dlc_not_owned", "{0}, not owned, button. Opens its store page in the Steam overlay." },
                 { "pause.seed", "Seed {0}" },
 
                 // Achievements.

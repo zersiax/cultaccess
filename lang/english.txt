@@ -476,6 +476,9 @@ menu.button.report_bug = Report a bug
 menu.store = Store
 menu.store_ad = {0}, button, {1}. Opens your web browser.
 menu.store_ad_plain = {0}, button. Opens your web browser.
+# A pack in the main menu's DLC list. {0} is its name, such as Pilgrim Edition.
+menu.dlc_owned = {0}, owned
+menu.dlc_not_owned = {0}, not owned, button. Opens its store page in the Steam overlay.
 # The number in the corner of the pause menu. {0} is the number.
 pause.seed = Seed {0}
 

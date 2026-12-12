@@ -58,6 +58,7 @@ What is this world coming to that we split these up. Anyway:
 * A gibberish placeholder ("asdasdasd...") stopped getting read out when a room loads.
 * Flickering fire in the intro isn't listed as a character anymore.
 * The Store banner on the main menu reads the ad that's actually showing, once, instead of two of them mashed together.
+* The DLC list says which packs you don't own, and that pressing one opens the Steam store in the Steam overlay.
 * Left the detail level on diagnostic? The mod reminds you at startup now, and the setting says it's for bug reports. Normal is the one to play on.
 * The route choice between rooms names your actual accept and back keys instead of always E and F.
 * A lot more of what the mod says can be translated now: menu controls, the inventory, cooking and crafting.

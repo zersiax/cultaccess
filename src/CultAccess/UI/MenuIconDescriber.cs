@@ -7,6 +7,7 @@ using I2.Loc;
 using Lamb.UI;
 using Lamb.UI.MainMenu;
 using Lamb.UI.PauseMenu;
+using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 using src.UI.Menus.Achievements_Menu;
@@ -61,6 +62,30 @@ namespace CultAccess.UI
             description = message.Length == 0
                 ? Strings.Format("menu.store_ad_plain", button)
                 : Strings.Format("menu.store_ad", button, message);
+            return true;
+        }
+
+        private static readonly FieldInfo DlcActivatedIcon = Resolve(typeof(DLCSlot), "activatedIcon");
+
+        /// <summary>
+        /// A pack in the main menu's DLC list. One you own shows a picture-only "activated" icon
+        /// and is greyed out, so it never takes focus; one you don't is a button that opens its
+        /// Steam store page in the Steam overlay (<c>DLCSlot</c>). It read as "Pilgrim Edition,
+        /// button", which says neither.
+        /// </summary>
+        internal static bool TryDescribeDlcSlot(Selectable selectable, out string description)
+        {
+            description = null;
+            if (selectable == null) return false;
+
+            var slot = selectable.GetComponent<DLCSlot>();
+            if (slot == null) return false;
+
+            var name = SelectableDescriber.ExtractLabel(selectable);
+            if (name.Length == 0) name = RichText.Humanise(selectable.gameObject.name);
+
+            var owned = DlcActivatedIcon?.GetValue(slot) is GameObject icon && icon != null && icon.activeSelf;
+            description = Strings.Format(owned ? "menu.dlc_owned" : "menu.dlc_not_owned", name);
             return true;
         }
 
