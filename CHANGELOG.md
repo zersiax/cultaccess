@@ -36,6 +36,9 @@ particular is written from the game's code alone.
     and low when below.
   An escape is announced from the game's `NoCatch` call, because the state stays unchanged for
   2.3 seconds after it while the Lamb stamps. Logged as `[fishing]`.
+- **DLC ownership in the log.** Each time the game asks Steam whether a DLC is owned, its
+  answer is logged once as `[dlc] <name> owned=<true|false>`. The DLCs ship in the base
+  install, so only the running game knows; Woolhaven is the game's "Major DLC" (app 3840050).
 - **A reminder about diagnostic detail.** While the detail level is diagnostic, the mod says so
   at startup and names where to change it. A public player's log showed a whole session with
   every item ending in its internal name.
