@@ -11,7 +11,7 @@ using UnityEngine;
 
 namespace CultAccess
 {
-    [BepInPlugin(Guid, "CultAccess", "0.2.9")]
+    [BepInPlugin(Guid, "CultAccess", "0.3.0")]
     public class Plugin : BaseUnityPlugin
     {
         public const string Guid = "dev.cultaccess";
