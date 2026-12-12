@@ -128,7 +128,9 @@ namespace CultAccess.UI
             adapter = "generic";
             var parts = new List<string>(4);
 
-            var label = ExtractLabel(selectable);
+            // A value control's own value text is left out of its label; the state below reads
+            // the value once, as the game displays it.
+            var label = ExtractLabel(selectable, ControlValueText.Owned(selectable));
             if (label.Length > 0) parts.Add(label);
 
             if (Verbosity != Verbosity.Low)
@@ -222,12 +224,19 @@ namespace CultAccess.UI
         {
             if (slider == null) return "slider";
 
-            // Honour the game's own formatter when it has one, so spoken values match
-            // what a sighted player would read off the screen.
-            if (slider is MMSlider mm && mm.GetCustomDisplayFormat != null)
+            // The value as the game displays it, so the spoken value is the one a sighted player
+            // reads. Percentage sliders show their raw value with a percent sign: Text Scale reads
+            // "100%" at the bottom of its range, so a position-in-range figure would contradict it.
+            if (slider is MMSlider mm)
             {
-                var formatted = RichText.Clean(mm.GetCustomDisplayFormat(slider.value));
-                if (formatted.Length > 0) return $"slider, {formatted}";
+                var shown = ControlValueText.SliderDisplay(mm);
+                if (shown.Length > 0) return $"slider, {shown}";
+
+                if (mm.GetCustomDisplayFormat != null)
+                {
+                    var formatted = RichText.Clean(mm.GetCustomDisplayFormat(slider.value));
+                    if (formatted.Length > 0) return $"slider, {formatted}";
+                }
             }
 
             var range = slider.maxValue - slider.minValue;
@@ -260,13 +269,18 @@ namespace CultAccess.UI
         /// different control, so it is skipped — otherwise focusing a row in the build
         /// menu would read out every neighbouring button too.
         /// </summary>
-        internal static string ExtractLabel(Selectable selectable)
+        internal static string ExtractLabel(Selectable selectable) =>
+            ExtractLabel(selectable, null);
+
+        /// <summary>As <see cref="ExtractLabel(Selectable)"/>, leaving out the given texts.</summary>
+        internal static string ExtractLabel(Selectable selectable, ICollection<TMP_Text> exclude)
         {
             var builder = new StringBuilder();
 
             foreach (var text in selectable.GetComponentsInChildren<TMP_Text>(false))
             {
                 if (!OwnedBy(selectable, text.transform)) continue;
+                if (exclude != null && exclude.Contains(text)) continue;
                 Append(builder, text.text);
             }
 
