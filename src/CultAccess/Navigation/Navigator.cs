@@ -518,7 +518,12 @@ namespace CultAccess.Navigation
             // Beacon-only guidance still runs the whole route machine, including arrival and
             // re-routing; it just does not narrate. The timer is advanced either way so that
             // switching mode mid-route does not produce a burst of backdated instructions.
-            if (Wayfinding.SpeaksAutomatically) AnnounceGuidance();
+            //
+            // Not while the game is paused. The pause menu and the inventory open with a time
+            // scale of zero (UIManager.SetMenuInstance), the Lamb cannot move, and a walking
+            // direction every three seconds lands after every menu row the player reads — heard
+            // as double speech in the inventory. The on-demand key still answers when paused.
+            if (Wayfinding.SpeaksAutomatically && Time.timeScale > 0f) AnnounceGuidance();
         }
 
         private static void UpdateBeaconTarget()
