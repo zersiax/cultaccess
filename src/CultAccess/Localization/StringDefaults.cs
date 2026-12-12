@@ -769,6 +769,152 @@ namespace CultAccess.Localization
                 { "fishing.got_away", "It got away." },
                 { "fishing.reeled_in", "Reeled in. Nothing bit." },
                 { "fishing.stopped", "Stopped fishing." },
+
+                // Game menu controls: the role, state and keys said after each item's label.
+                { "control.on", "on" },
+                { "control.off", "off" },
+                { "control.button", "button" },
+                { "control.slider", "slider" },
+                { "control.unavailable", "unavailable" },
+                { "control.unlocked", "unlocked" },
+                { "control.locked", "locked" },
+                { "control.toggle", "{0}, {1} to toggle" },
+                { "control.choice", "{0}, {1} of {2}" },
+                { "control.choice_hint", "{0}, {1} and {2} change" },
+                { "control.slider_hint", "{0}, {1} and {2} adjust" },
+                { "control.slider_value", "slider, {0}" },
+                { "control.slider_percent", "slider, {0} percent" },
+                { "control.dropdown", "dropdown, {0} options" },
+                { "control.key_left", "left" },
+                { "control.key_right", "right" },
+                { "control.key_confirm", "confirm" },
+                { "control.key_back", "back" },
+                { "control.key_page_left", "page left" },
+                { "control.key_page_right", "page right" },
+                { "control.key_interact", "Interact" },
+                { "text.sentences", "{0}. {1}" },
+                { "menu.no_focus", "No menu focus." },
+
+                // The game's Settings screen.
+                { "settings.title", "Settings" },
+                { "settings.context", "Settings. {0}. {1} previous tab, {2} next tab" },
+                { "settings.tab", "{0} tab" },
+                { "settings.tab_position", "{0} tab, {1} of {2}" },
+                { "settings.current_tab", "Current" },
+
+                // The route choice between dungeon rooms. {0} is the accept key, {1} the back key.
+                { "map.route_context", "Choose your next route. Use direction keys to review choices. {0} accepts" },
+                {
+                    "map.route_context_back",
+                    "Choose your next route. Use direction keys to review choices. {0} accepts. {1} goes back"
+                },
+
+                // Reading the open panel on demand.
+                { "panel.none", "No panel open." },
+                { "panel.no_text", "No readable text on this panel." },
+                { "panel.no_run_summary", "No run summary available yet." },
+                { "panel.no_tutorial_page", "No tutorial page available yet." },
+
+                // The inventory and the player details page.
+                {
+                    "inventory.context",
+                    "Inventory. Direction keys review items. {0} and {1} switch player pages. {2} closes"
+                },
+                {
+                    "inventory.player_context",
+                    "Player details. Direction keys review equipment and effects. {0} and {1} switch player pages. {2} closes"
+                },
+                { "inventory.item", "{0}, {1} owned" },
+                { "inventory.position_currency", "currency and resources item {0} of {1}" },
+                { "inventory.position_food", "food item {0} of {1}" },
+                { "inventory.position_items", "items item {0} of {1}" },
+                { "inventory.position_choice", "choice item {0} of {1}" },
+                { "inventory.read_only", "Read only" },
+                { "inventory.no_weapon", "No weapon equipped" },
+                { "inventory.no_curse", "No curse equipped" },
+                { "inventory.no_relic", "No relic equipped" },
+                { "inventory.role_weapon", "equipped weapon" },
+                { "inventory.role_curse", "equipped curse" },
+                { "inventory.role_relic", "equipped relic" },
+                { "inventory.role_active_relic", "active relic effect" },
+                { "inventory.role_fleece", "equipped fleece" },
+                { "inventory.role_crown", "crown ability" },
+                { "inventory.named_role", "{0}, {1}" },
+                { "inventory.named_role_level", "{0}, {1}, level {2}" },
+                { "inventory.named_role_state", "{0}, {1}, {2}" },
+                { "inventory.fleece_number", "Fleece {0}" },
+                { "inventory.talisman", "Holy Talisman fragments, {0} of {1}" },
+                { "inventory.commandment_stone", "Commandment Stone, {0} of {1} fragments" },
+                { "inventory.commandment_stone_done", "Commandment Stone, all standard doctrines declared" },
+
+                // Cooking. {0} in the menu lines is the interact key.
+                {
+                    "cooking.menu_auto",
+                    "Cooking menu. Auto Cook is on. Starting the queue completes the timing challenge automatically"
+                },
+                {
+                    "cooking.menu_manual",
+                    "Cooking menu. Auto Cook is off. Starting the queue opens a timing challenge. A rising cue marks the success window; press {0} on the cue. Auto Cook can be enabled in Settings, Accessibility"
+                },
+                { "cooking.count_one", "{0} meal" },
+                { "cooking.count_many", "{0} meals" },
+                {
+                    "cooking.started_auto",
+                    "Cooking started. {0}. Current, {1}. Auto Cook is on; timing will complete automatically."
+                },
+                {
+                    "cooking.started_manual",
+                    "Cooking started. {0}. Current, {1}. Auto Cook is off. A rising cue marks the success window; press {2} on the cue."
+                },
+                { "cooking.cooked", "Cooked {0}" },
+                { "cooking.undercooked", "Undercooked {0}; produced {1}" },
+                { "cooking.burned", "Burned {0}; produced {1}" },
+                { "cooking.a_meal", "meal" },
+                { "cooking.complete", "Cooking complete" },
+                { "cooking.remaining", "{0} remaining. Next, {1}" },
+                { "cooking.finished_one", "Meal finished" },
+
+                // Tailoring. {0} in the menu lines is the interact key.
+                {
+                    "crafting.menu_auto",
+                    "Tailor menu. Auto Craft is on. Starting the queue completes the timing wheel automatically"
+                },
+                {
+                    "crafting.menu_manual",
+                    "Tailor menu. Auto Craft is off. Starting the queue opens a timing wheel. A rising cue marks each target; press {0} on the cue. Auto Craft can be enabled in Settings, Accessibility"
+                },
+                { "crafting.count_one", "{0} item" },
+                { "crafting.count_many", "{0} items" },
+                {
+                    "crafting.started_auto",
+                    "Crafting started. {0}. Current, {1}. Auto Craft is on; timing targets will complete automatically."
+                },
+                {
+                    "crafting.started_manual",
+                    "Crafting started. {0}. Current, {1}. Auto Craft is off. A rising cue marks each target; press {2} on the cue."
+                },
+                { "crafting.crafted", "Crafted {0}" },
+                {
+                    "crafting.failed",
+                    "Crafting failed for {0}; half of each material cost, rounded down, was returned"
+                },
+                { "crafting.a_clothing", "clothing" },
+                { "crafting.complete", "Crafting complete" },
+                { "crafting.remaining", "{0} remaining. Next, {1}" },
+                { "crafting.finished_one", "Item finished" },
+                { "minigame.result", "{0}. {1}." },
+
+                // The cooking fire's recipe list.
+                { "kitchen.added", "Added {0}" },
+                { "kitchen.undiscovered", "Undiscovered recipe, {0}" },
+                { "kitchen.available", "available" },
+                { "kitchen.missing_ingredients", "not enough ingredients" },
+                { "kitchen.stars_one", "{0} hunger star" },
+                { "kitchen.stars_many", "{0} hunger stars" },
+                { "kitchen.details_unavailable", "Recipe, details unavailable" },
+                { "kitchen.ingredient", "{0} {1}, have {2}" },
+                { "kitchen.needs", "needs {0}" },
+                { "kitchen.position", "recipe {0} of {1}" },
             };
     }
 }

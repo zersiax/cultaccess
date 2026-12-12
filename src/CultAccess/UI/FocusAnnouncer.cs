@@ -1,3 +1,5 @@
+using CultAccess.Diagnostics;
+using CultAccess.Localization;
 using CultAccess.Speech;
 using CultAccess.Util;
 using HarmonyLib;
@@ -180,9 +182,14 @@ namespace CultAccess.UI
 
             if (menu is UIAdventureMapOverlayController adventureMap)
             {
+                const int confirmAction = 38;
+                const int backAction = 39;
+                var accept = KeyOr(BindingDump.KeyboardBindingsForAction(confirmAction), "control.key_confirm");
                 return adventureMap.Cancellable
-                    ? "Choose your next route. Use direction keys to review choices. E accepts. F goes back"
-                    : "Choose your next route. Use direction keys to review choices. E accepts";
+                    ? Strings.Format(
+                        "map.route_context_back", accept,
+                        KeyOr(BindingDump.KeyboardBindingsForAction(backAction), "control.key_back"))
+                    : Strings.Format("map.route_context", accept);
             }
 
             // Class names are consistently descriptive here (UISettingsMenuController,
@@ -192,6 +199,9 @@ namespace CultAccess.UI
 
             return RichText.Humanise(typeName);
         }
+
+        private static string KeyOr(string key, string fallbackKey) =>
+            key.Length > 0 ? key : Strings.Get(fallbackKey);
 
         private static string StripAffixes(string typeName)
         {
@@ -222,14 +232,14 @@ namespace CultAccess.UI
             var navigator = MonoSingleton<UINavigatorNew>.Instance;
             if (navigator == null)
             {
-                Speaker.Say("No menu focus.");
+                Speaker.Say(Strings.Get("menu.no_focus"));
                 return;
             }
 
             var selectable = CurrentSelectableRef(navigator)?.Selectable;
             if (selectable == null)
             {
-                Speaker.Say("No menu focus.");
+                Speaker.Say(Strings.Get("menu.no_focus"));
                 return;
             }
 

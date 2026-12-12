@@ -1,6 +1,7 @@
 using System.Text;
 using CultAccess.Speech;
 using CultAccess.Util;
+using CultAccess.Localization;
 using HarmonyLib;
 using Lamb.UI;
 using Lamb.UI.KitchenMenu;
@@ -55,7 +56,7 @@ namespace CultAccess.UI
 
                 var name = MealName(recipe);
                 Plugin.Log.LogInfo($"[kitchen] chosen recipe={recipe} spoken=\"{name}\"");
-                Speaker.Say($"Added {name}", SpeechPriority.Now);
+                Speaker.Say(Strings.Format("kitchen.added", name), SpeechPriority.Now);
             }
         }
 
@@ -68,23 +69,23 @@ namespace CultAccess.UI
                 // A recipe the player has not discovered is deliberately concealed by the
                 // game. Naming it here would hand over content the artwork hides.
                 if (!CookingData.HasRecipeDiscovered(type))
-                    return $"Undiscovered recipe, {Position(item)}";
+                    return Strings.Format("kitchen.undiscovered", Position(item));
 
                 var parts = new System.Collections.Generic.List<string> { MealName(type) };
 
                 var confirmable = item.Button != null && item.Button.Confirmable;
-                parts.Add(confirmable
-                    ? "available"
+                parts.Add(Strings.Get(confirmable
+                    ? "kitchen.available"
                     : CookingData.CanMakeMeal(type)
-                        ? "unavailable"
-                        : "not enough ingredients");
+                        ? "control.unavailable"
+                        : "kitchen.missing_ingredients"));
 
                 var ingredients = Ingredients(type);
                 if (ingredients.Length > 0) parts.Add(ingredients);
 
                 var satiation = CookingData.GetSatationLevel(type);
                 if (satiation > 0)
-                    parts.Add(satiation == 1 ? "1 hunger star" : $"{satiation} hunger stars");
+                    parts.Add(Strings.Plural("kitchen.stars_one", "kitchen.stars_many", satiation));
 
                 parts.Add(Position(item));
 
@@ -97,7 +98,7 @@ namespace CultAccess.UI
             catch (System.Exception e)
             {
                 Plugin.Log.LogWarning($"Could not describe recipe item: {e.Message}");
-                return "Recipe, details unavailable";
+                return Strings.Get("kitchen.details_unavailable");
             }
         }
 
@@ -141,12 +142,12 @@ namespace CultAccess.UI
                     if (text.Length > 0) text.Append(", ");
 
                     var owned = Inventory.GetItemQuantity(ingredient.type);
-                    text.Append(
-                        $"{ingredient.quantity} {ItemName((InventoryItem.ITEM_TYPE)ingredient.type)}, " +
-                        $"have {owned}");
+                    text.Append(Strings.Format(
+                        "kitchen.ingredient", ingredient.quantity,
+                        ItemName((InventoryItem.ITEM_TYPE)ingredient.type), owned));
                 }
 
-                return text.Length == 0 ? string.Empty : $"needs {text}";
+                return text.Length == 0 ? string.Empty : Strings.Format("kitchen.needs", text);
             }
             catch (System.Exception e)
             {
@@ -161,8 +162,7 @@ namespace CultAccess.UI
             var parent = transform.parent;
             if (parent == null) return string.Empty;
 
-            return ProgressionText.Position(
-                "recipe", transform.GetSiblingIndex(), parent.childCount);
+            return Strings.Format("kitchen.position", transform.GetSiblingIndex() + 1, parent.childCount);
         }
 
         private static string ItemName(InventoryItem.ITEM_TYPE type) =>

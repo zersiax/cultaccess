@@ -2,6 +2,7 @@ using System;
 using CultAccess.Diagnostics;
 using CultAccess.Speech;
 using CultAccess.Util;
+using CultAccess.Localization;
 using HarmonyLib;
 using Lamb.UI.KitchenMenu;
 using UnityEngine.UI;
@@ -34,20 +35,16 @@ namespace CultAccess.UI
             if (selectable.GetComponentInParent<UICookingFireMenuController>() != null)
             {
                 description = SettingsManager.Settings.Accessibility.AutoCook
-                    ? "Cooking menu. Auto Cook is on. Starting the queue completes the timing challenge automatically"
-                    : $"Cooking menu. Auto Cook is off. Starting the queue opens a timing challenge. " +
-                      $"A rising cue marks the success window; press {InteractKey()} on the cue. " +
-                      "Auto Cook can be enabled in Settings, Accessibility";
+                    ? Strings.Get("cooking.menu_auto")
+                    : Strings.Format("cooking.menu_manual", InteractKey());
                 return true;
             }
 
             if (selectable.GetComponentInParent<UITailorMenuController>() != null)
             {
                 description = SettingsManager.Settings.Accessibility.AutoCraft
-                    ? "Tailor menu. Auto Craft is on. Starting the queue completes the timing wheel automatically"
-                    : $"Tailor menu. Auto Craft is off. Starting the queue opens a timing wheel. " +
-                      $"A rising cue marks each target; press {InteractKey()} on the cue. " +
-                      "Auto Craft can be enabled in Settings, Accessibility";
+                    ? Strings.Get("crafting.menu_auto")
+                    : Strings.Format("crafting.menu_manual", InteractKey());
                 return true;
             }
 
@@ -66,13 +63,11 @@ namespace CultAccess.UI
                 return;
 
             var count = StructureInfo.QueuedMeals.Count;
-            var current = CookingName(StructureInfo.QueuedMeals[0].MealType);
-            var mode = SettingsManager.Settings.Accessibility.AutoCook
-                ? "Auto Cook is on; timing will complete automatically"
-                : $"Auto Cook is off. A rising cue marks the success window; " +
-                  $"press {InteractKey()} on the cue";
-
-            var spoken = $"Cooking started. {Count(count, "meal")}. Current, {current}. {mode}.";
+            var current = GameNames.Item(StructureInfo.QueuedMeals[0].MealType);
+            var meals = Strings.Plural("cooking.count_one", "cooking.count_many", count);
+            var spoken = SettingsManager.Settings.Accessibility.AutoCook
+                ? Strings.Format("cooking.started_auto", meals, current)
+                : Strings.Format("cooking.started_manual", meals, current, InteractKey());
             Plugin.Log.LogInfo(
                 $"[cooking] started count={count} auto={SettingsManager.Settings.Accessibility.AutoCook} " +
                 $"item=\"{current}\"");
@@ -92,12 +87,10 @@ namespace CultAccess.UI
 
             var count = StructureInfo.QueuedClothings.Count;
             var current = ClothingName(StructureInfo.QueuedClothings[0].ClothingType);
-            var mode = SettingsManager.Settings.Accessibility.AutoCraft
-                ? "Auto Craft is on; timing targets will complete automatically"
-                : $"Auto Craft is off. A rising cue marks each target; " +
-                  $"press {InteractKey()} on the cue";
-
-            var spoken = $"Crafting started. {Count(count, "item")}. Current, {current}. {mode}.";
+            var items = Strings.Plural("crafting.count_one", "crafting.count_many", count);
+            var spoken = SettingsManager.Settings.Accessibility.AutoCraft
+                ? Strings.Format("crafting.started_auto", items, current)
+                : Strings.Format("crafting.started_manual", items, current, InteractKey());
             Plugin.Log.LogInfo(
                 $"[crafting] started count={count} auto={SettingsManager.Settings.Accessibility.AutoCraft} " +
                 $"item=\"{current}\"");
@@ -117,7 +110,7 @@ namespace CultAccess.UI
         private static void AfterCookSuccess(
             Interaction_Kitchen __instance, ResultState __state)
             => AnnounceCookingResult(
-                __instance, $"Cooked {__state?.ItemName ?? "meal"}");
+                __instance, Strings.Format("cooking.cooked", __state?.ItemName ?? Strings.Get("cooking.a_meal")));
 
         [HarmonyPrefix]
         [HarmonyPatch(typeof(Interaction_Kitchen), "OnUnderCook")]
@@ -131,7 +124,8 @@ namespace CultAccess.UI
             Interaction_Kitchen __instance, ResultState __state)
             => AnnounceCookingResult(
                 __instance,
-                $"Undercooked {__state?.ItemName ?? "meal"}; produced Burned Meal");
+                Strings.Format(
+                    "cooking.undercooked", __state?.ItemName ?? Strings.Get("cooking.a_meal"), BurnedMeal()));
 
         [HarmonyPrefix]
         [HarmonyPatch(typeof(Interaction_Kitchen), "OnBurn")]
@@ -144,7 +138,8 @@ namespace CultAccess.UI
         private static void AfterBurn(
             Interaction_Kitchen __instance, ResultState __state)
             => AnnounceCookingResult(
-                __instance, $"Burned {__state?.ItemName ?? "meal"}; produced Burned Meal");
+                __instance,
+                Strings.Format("cooking.burned", __state?.ItemName ?? Strings.Get("cooking.a_meal"), BurnedMeal()));
 
         [HarmonyPrefix]
         [HarmonyPatch(typeof(Interaction_Tailor), "OnCook")]
@@ -157,7 +152,8 @@ namespace CultAccess.UI
         private static void AfterCraftSuccess(
             Interaction_Tailor __instance, ResultState __state)
             => AnnounceTailorResult(
-                __instance, $"Crafted {__state?.ItemName ?? "clothing"}");
+                __instance,
+                Strings.Format("crafting.crafted", __state?.ItemName ?? Strings.Get("crafting.a_clothing")));
 
         [HarmonyPrefix]
         [HarmonyPatch(typeof(Interaction_Tailor), "OnBurn")]
@@ -171,8 +167,7 @@ namespace CultAccess.UI
             Interaction_Tailor __instance, ResultState __state)
             => AnnounceTailorResult(
                 __instance,
-                $"Crafting failed for {__state?.ItemName ?? "clothing"}; " +
-                "half of each material cost, rounded down, was returned");
+                Strings.Format("crafting.failed", __state?.ItemName ?? Strings.Get("crafting.a_clothing")));
 
         private static ResultState CaptureCookingResult(Interaction_Kitchen kitchen)
         {
@@ -180,14 +175,14 @@ namespace CultAccess.UI
             {
                 var queue = kitchen?.StructureInfo?.QueuedMeals;
                 if (queue != null && queue.Count > 0)
-                    return new ResultState { ItemName = CookingName(queue[0].MealType) };
+                    return new ResultState { ItemName = GameNames.Item(queue[0].MealType) };
             }
             catch (Exception e)
             {
                 Plugin.Log.LogWarning($"Could not capture cooking result: {e.Message}");
             }
 
-            return new ResultState { ItemName = "meal" };
+            return new ResultState { ItemName = Strings.Get("cooking.a_meal") };
         }
 
         private static ResultState CaptureTailorResult(Interaction_Tailor tailor)
@@ -203,7 +198,7 @@ namespace CultAccess.UI
                 Plugin.Log.LogWarning($"Could not capture crafting result: {e.Message}");
             }
 
-            return new ResultState { ItemName = "clothing" };
+            return new ResultState { ItemName = Strings.Get("crafting.a_clothing") };
         }
 
         private static void AnnounceCookingResult(
@@ -213,7 +208,7 @@ namespace CultAccess.UI
 
             var remaining = CookingRemaining(kitchen);
             Plugin.Log.LogInfo($"[cooking] result=\"{result}\" {remaining.Log}");
-            Speaker.Say($"{result}. {remaining.Spoken}.", SpeechPriority.Queued);
+            Speaker.Say(Strings.Format("minigame.result", result, remaining.Spoken), SpeechPriority.Queued);
         }
 
         private static void AnnounceTailorResult(
@@ -223,7 +218,7 @@ namespace CultAccess.UI
 
             var remaining = TailorRemaining(tailor);
             Plugin.Log.LogInfo($"[crafting] result=\"{result}\" {remaining.Log}");
-            Speaker.Say($"{result}. {remaining.Spoken}.", SpeechPriority.Queued);
+            Speaker.Say(Strings.Format("minigame.result", result, remaining.Spoken), SpeechPriority.Queued);
         }
 
         private static (string Spoken, string Log) CookingRemaining(
@@ -233,15 +228,16 @@ namespace CultAccess.UI
             {
                 var queue = kitchen?.StructureInfo?.QueuedMeals;
                 var count = queue?.Count ?? 0;
-                if (count <= 0) return ("Cooking complete", "remaining=0");
+                if (count <= 0) return (Strings.Get("cooking.complete"), "remaining=0");
 
-                var next = CookingName(queue[0].MealType);
-                return ($"{Count(count, "meal")} remaining. Next, {next}",
+                var next = GameNames.Item(queue[0].MealType);
+                return (Strings.Format(
+                        "cooking.remaining", Strings.Plural("cooking.count_one", "cooking.count_many", count), next),
                     $"remaining={count} next=\"{next}\"");
             }
             catch
             {
-                return ("Meal finished", "remaining=unknown");
+                return (Strings.Get("cooking.finished_one"), "remaining=unknown");
             }
         }
 
@@ -252,29 +248,20 @@ namespace CultAccess.UI
             {
                 var queue = tailor?.Brain?.Data?.QueuedClothings;
                 var count = queue?.Count ?? 0;
-                if (count <= 0) return ("Crafting complete", "remaining=0");
+                if (count <= 0) return (Strings.Get("crafting.complete"), "remaining=0");
 
                 var next = ClothingName(queue[0].ClothingType);
-                return ($"{Count(count, "item")} remaining. Next, {next}",
+                return (Strings.Format(
+                        "crafting.remaining", Strings.Plural("crafting.count_one", "crafting.count_many", count), next),
                     $"remaining={count} next=\"{next}\"");
             }
             catch
             {
-                return ("Item finished", "remaining=unknown");
+                return (Strings.Get("crafting.finished_one"), "remaining=unknown");
             }
         }
 
-        private static string CookingName(InventoryItem.ITEM_TYPE type)
-        {
-            var localized = CookingData.GetLocalizedName(type);
-            if (RichText.IsUsableLocalization(localized, $"CookingData/{type}/Name"))
-                return RichText.Clean(localized);
-
-            localized = InventoryItem.LocalizedName(type);
-            return RichText.IsUsableLocalization(localized, $"Inventory/{type}")
-                ? RichText.Clean(localized)
-                : RichText.Humanise(type.ToString());
-        }
+        private static string BurnedMeal() => GameNames.Item(InventoryItem.ITEM_TYPE.MEAL_BURNED);
 
         private static string ClothingName(FollowerClothingType type)
         {
@@ -288,10 +275,7 @@ namespace CultAccess.UI
         {
             const int interactAction = 9;
             var key = BindingDump.KeyboardBindingsForAction(interactAction);
-            return key.Length > 0 ? key : "Interact";
+            return key.Length > 0 ? key : Strings.Get("control.key_interact");
         }
-
-        private static string Count(int value, string singular)
-            => value == 1 ? $"1 {singular}" : $"{value} {singular}s";
     }
 }

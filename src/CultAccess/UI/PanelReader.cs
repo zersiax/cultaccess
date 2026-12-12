@@ -154,21 +154,21 @@ namespace CultAccess.UI
                     return;
                 }
 
-                Speaker.Say("No panel open.");
+                Speaker.Say(Strings.Get("panel.none"));
                 return;
             }
 
             var menu = menus[menus.Count - 1];
             if (menu == null)
             {
-                Speaker.Say("No panel open.");
+                Speaker.Say(Strings.Get("panel.none"));
                 return;
             }
 
             if (menu is UIDeathScreenOverlayController deathScreen)
             {
                 var summary = DeathScreenAnnouncer.Describe(deathScreen);
-                Speaker.Say(summary.Length == 0 ? "No run summary available yet." : summary);
+                Speaker.Say(summary.Length == 0 ? Strings.Get("panel.no_run_summary") : summary);
                 return;
             }
 
@@ -176,7 +176,7 @@ namespace CultAccess.UI
             {
                 var card = tutorial.GetComponentInChildren<TutorialInfoCard>(true);
                 var page = TutorialAnnouncer.DescribeCurrent(card);
-                Speaker.Say(page.Length == 0 ? "No tutorial page available yet." : page);
+                Speaker.Say(page.Length == 0 ? Strings.Get("panel.no_tutorial_page") : page);
                 return;
             }
 
@@ -229,7 +229,7 @@ namespace CultAccess.UI
             }
 
             var body = CollectBodyText(menu);
-            Speaker.Say(body.Length == 0 ? "No readable text on this panel." : body);
+            Speaker.Say(body.Length == 0 ? Strings.Get("panel.no_text") : body);
         }
 
         /// <summary>

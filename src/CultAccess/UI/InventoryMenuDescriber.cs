@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Reflection;
 using CultAccess.Diagnostics;
 using CultAccess.Util;
+using CultAccess.Localization;
 using HarmonyLib;
 using Lamb.UI;
 using Lamb.UI.Menus.PlayerMenu;
@@ -44,28 +45,30 @@ namespace CultAccess.UI
             var weapon = selectable.GetComponentInParent<WeaponItem>();
             if (weapon != null)
             {
-                description = DescribeEquipment(weapon.Type, "weapon", CurrentPlayer()?.currentWeaponLevel ?? 0);
+                description = DescribeEquipment(
+                    weapon.Type, "weapon", CurrentPlayer()?.currentWeaponLevel ?? 0);
                 return true;
             }
 
             var curse = selectable.GetComponentInParent<CurseItem>();
             if (curse != null)
             {
-                description = DescribeEquipment(curse.Type, "curse", CurrentPlayer()?.currentCurseLevel ?? 0);
+                description = DescribeEquipment(
+                    curse.Type, "curse", CurrentPlayer()?.currentCurseLevel ?? 0);
                 return true;
             }
 
             var relic = selectable.GetComponentInParent<RelicPlayerMenuItem>();
             if (relic != null)
             {
-                description = DescribeRelic(relic.Data, "equipped relic");
+                description = DescribeRelic(relic.Data, "inventory.role_relic");
                 return true;
             }
 
             var activeRelic = selectable.GetComponentInParent<ActiveRelicItem>();
             if (activeRelic != null)
             {
-                description = DescribeRelic(activeRelic.RelicData, "active relic effect");
+                description = DescribeRelic(activeRelic.RelicData, "inventory.role_active_relic");
                 return true;
             }
 
@@ -79,24 +82,23 @@ namespace CultAccess.UI
             var crown = selectable.GetComponentInParent<CrownAbilityItem>();
             if (crown != null)
             {
-                description = DescribeUpgrade(crown.Type, "crown ability");
+                description = DescribeUpgrade(crown.Type);
                 return true;
             }
 
             if (selectable.GetComponentInParent<TalismanPiecesItem>() != null)
             {
                 var pieces = DataManager.Instance?.CurrentKeyPieces ?? 0;
-                description = $"Holy Talisman fragments, {pieces} of 4";
+                description = Strings.Format("inventory.talisman", pieces, 4);
                 return true;
             }
 
             if (selectable.GetComponentInParent<DoctrineFragmentsItem>() != null)
             {
                 var pieces = DataManager.Instance?.DoctrineCurrentCount ?? 0;
-                var available = DoctrineUpgradeSystem.TrySermonsStillAvailable()
-                    ? $"{pieces} of 3 fragments"
-                    : "all standard doctrines declared";
-                description = $"Commandment Stone, {available}";
+                description = DoctrineUpgradeSystem.TrySermonsStillAvailable()
+                    ? Strings.Format("inventory.commandment_stone", pieces, 3)
+                    : Strings.Get("inventory.commandment_stone_done");
                 return true;
             }
 
@@ -110,15 +112,15 @@ namespace CultAccess.UI
 
             if (selectable.GetComponentInParent<InventoryMenu>() != null)
             {
-                context = $"Inventory. Direction keys review items. {PageKeys()} switch player pages. " +
-                          $"{Key(39, "back")} closes";
+                context = Strings.Format(
+                    "inventory.context", PageLeftKey(), PageRightKey(), Key(39, "control.key_back"));
                 return true;
             }
 
             if (selectable.GetComponentInParent<CharacterMenu>() != null)
             {
-                context = $"Player details. Direction keys review equipment and effects. " +
-                          $"{PageKeys()} switch player pages. {Key(39, "back")} closes";
+                context = Strings.Format(
+                    "inventory.player_context", PageLeftKey(), PageRightKey(), Key(39, "control.key_back"));
                 return true;
             }
 
@@ -180,29 +182,30 @@ namespace CultAccess.UI
             InventoryMenu menu, GenericInventoryItem item)
         {
             var name = ItemName(item.Type);
-            var category = "inventory";
+            string positionKey = null;
             var index = -1;
             var count = 0;
 
             if (menu != null)
             {
                 if (TryPosition(CurrencyItemsField, menu, item, out index, out count))
-                    category = "currency and resources";
+                    positionKey = "inventory.position_currency";
                 else if (TryPosition(FoodItemsField, menu, item, out index, out count))
-                    category = "food";
+                    positionKey = "inventory.position_food";
                 else if (TryPosition(OtherItemsField, menu, item, out index, out count))
-                    category = "items";
+                    positionKey = "inventory.position_items";
             }
             else if (TrySelectorPosition(item, out index, out count))
             {
-                category = "choice";
+                positionKey = "inventory.position_choice";
             }
 
-            var position = index >= 0
-                ? $". {ProgressionText.Position($"{category} item", index, count)}"
-                : string.Empty;
-            var access = menu != null ? ". Read only" : string.Empty;
-            return $"{name}, {item.Quantity} owned{position}{access}";
+            var spoken = Strings.Format("inventory.item", name, item.Quantity);
+            if (positionKey != null && index >= 0)
+                spoken = Strings.Format("text.sentences", spoken, Strings.Format(positionKey, index + 1, count));
+            if (menu != null)
+                spoken = Strings.Format("text.sentences", spoken, Strings.Get("inventory.read_only"));
+            return spoken;
         }
 
         /// <summary>
@@ -229,79 +232,85 @@ namespace CultAccess.UI
 
         private static string DescribeEquipment(EquipmentType type, string kind, int level)
         {
-            if (type == EquipmentType.None) return $"No {kind} equipped";
+            if (type == EquipmentType.None) return Strings.Get($"inventory.no_{kind}");
+            var role = Strings.Get($"inventory.role_{kind}");
             try
             {
                 var data = EquipmentManager.GetEquipmentData(type);
                 var name = CleanOrFallback(data?.GetLocalisedTitle(), type.ToString());
                 var description = RichText.Clean(data?.GetLocalisedDescription());
-                var levelText = level > 0 ? $", level {level}" : string.Empty;
-                return description.Length == 0
-                    ? $"{name}, equipped {kind}{levelText}"
-                    : $"{name}, equipped {kind}{levelText}. {description}";
+                var spoken = level > 0
+                    ? Strings.Format("inventory.named_role_level", name, role, level)
+                    : Strings.Format("inventory.named_role", name, role);
+                return WithEffect(spoken, description);
             }
             catch (Exception e)
             {
                 Plugin.Log.LogWarning($"Could not describe equipped {kind}: {e.Message}");
-                return $"{RichText.Humanise(type.ToString())}, equipped {kind}";
+                return Strings.Format("inventory.named_role", RichText.Humanise(type.ToString()), role);
             }
         }
 
-        private static string DescribeRelic(RelicData data, string role)
+        private static string DescribeRelic(RelicData data, string roleKey)
         {
-            if (data == null) return "No relic equipped";
+            if (data == null) return Strings.Get("inventory.no_relic");
+            var role = Strings.Get(roleKey);
             try
             {
                 var name = CleanOrFallback(
                     RelicData.GetTitleLocalisation(data.RelicType), data.RelicType.ToString());
                 var effect = RichText.Clean(
                     RelicData.GetDescriptionLocalisation(data.RelicType));
-                return effect.Length == 0 ? $"{name}, {role}" : $"{name}, {role}. {effect}";
+                return WithEffect(Strings.Format("inventory.named_role", name, role), effect);
             }
             catch (Exception e)
             {
                 Plugin.Log.LogWarning($"Could not describe player relic: {e.Message}");
-                return $"{RichText.Humanise(data.RelicType.ToString())}, {role}";
+                return Strings.Format(
+                    "inventory.named_role", RichText.Humanise(data.RelicType.ToString()), role);
             }
         }
 
         private static string DescribeFleece()
         {
             var fleece = DataManager.Instance?.PlayerFleece ?? 0;
+            var role = Strings.Get("inventory.role_fleece");
             try
             {
                 var name = CleanOrFallback(
-                    FleeceSelectionMenu.LocalisedName(fleece.ToString()), $"Fleece {fleece}");
+                    FleeceSelectionMenu.LocalisedName(fleece.ToString()),
+                    Strings.Format("inventory.fleece_number", fleece));
                 var effect = RichText.Clean(
                     FleeceSelectionMenu.LocalisedDescription(fleece.ToString()));
-                return effect.Length == 0
-                    ? $"{name}, equipped fleece"
-                    : $"{name}, equipped fleece. {effect}";
+                return WithEffect(Strings.Format("inventory.named_role", name, role), effect);
             }
             catch (Exception e)
             {
                 Plugin.Log.LogWarning($"Could not describe equipped fleece: {e.Message}");
-                return $"Fleece {fleece}, equipped";
+                return Strings.Format(
+                    "inventory.named_role", Strings.Format("inventory.fleece_number", fleece), role);
             }
         }
 
-        private static string DescribeUpgrade(UpgradeSystem.Type type, string role)
+        private static string DescribeUpgrade(UpgradeSystem.Type type)
         {
+            var role = Strings.Get("inventory.role_crown");
             try
             {
                 var name = CleanOrFallback(UpgradeSystem.GetLocalizedName(type), type.ToString());
                 var effect = RichText.Clean(UpgradeSystem.GetLocalizedDescription(type));
-                var state = UpgradeSystem.GetUnlocked(type) ? "unlocked" : "locked";
-                return effect.Length == 0
-                    ? $"{name}, {role}, {state}"
-                    : $"{name}, {role}, {state}. {effect}";
+                var state = Strings.Get(UpgradeSystem.GetUnlocked(type) ? "control.unlocked" : "control.locked");
+                return WithEffect(Strings.Format("inventory.named_role_state", name, role, state), effect);
             }
             catch (Exception e)
             {
                 Plugin.Log.LogWarning($"Could not describe player upgrade: {e.Message}");
-                return $"{RichText.Humanise(type.ToString())}, {role}";
+                return Strings.Format("inventory.named_role", RichText.Humanise(type.ToString()), role);
             }
         }
+
+        private static string WithEffect(string spoken, string effect) =>
+            effect.Length == 0 ? spoken : Strings.Format("text.sentences", spoken, effect);
 
         private static bool TryPosition(
             FieldInfo field, InventoryMenu menu, GenericInventoryItem target,
@@ -332,17 +341,15 @@ namespace CultAccess.UI
         private static string ItemName(InventoryItem.ITEM_TYPE type) =>
             Localization.GameNames.Item(type);
 
-        private static string PageKeys()
-        {
-            var previous = Key(43, "previous page");
-            var next = Key(44, "next page");
-            return $"{previous} and {next}";
-        }
+        private static string PageLeftKey() => Key(43, "control.key_page_left");
 
-        private static string Key(int action, string fallback)
+        private static string PageRightKey() => Key(44, "control.key_page_right");
+
+        /// <summary>The bound key's name, or a word for the action when nothing is bound.</summary>
+        private static string Key(int action, string fallbackKey)
         {
             var key = BindingDump.KeyboardBindingsForAction(action);
-            return key.Length > 0 ? key : fallback;
+            return key.Length > 0 ? key : Strings.Get(fallbackKey);
         }
 
         private static string CleanOrFallback(string value, string fallback)

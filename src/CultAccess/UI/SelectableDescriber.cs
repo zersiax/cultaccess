@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Text;
 using CultAccess.Building;
 using CultAccess.Diagnostics;
+using CultAccess.Localization;
 using CultAccess.Util;
 using Lamb.UI;
 using Rewired;
@@ -156,7 +157,7 @@ namespace CultAccess.UI
                 var state = DescribeState(selectable);
                 if (!string.IsNullOrEmpty(state)) parts.Add(state);
 
-                if (!selectable.IsInteractable()) parts.Add("unavailable");
+                if (!selectable.IsInteractable()) parts.Add(Strings.Get("control.unavailable"));
             }
 
             if (Verbosity == Verbosity.Diagnostic)
@@ -201,29 +202,33 @@ namespace CultAccess.UI
             switch (selectable)
             {
                 case MMSelectable_Toggle toggle when toggle.Toggle != null:
-                    return $"{(toggle.Toggle.Value ? "on" : "off")}, {ConfirmHint("toggle")}";
+                    return Strings.Format("control.toggle", OnOff(toggle.Toggle.Value), ConfirmKey());
 
                 case MMSelectable_HorizontalSelector selector when selector.HorizontalSelector != null:
-                    return DescribeChoice(
+                    var choice = DescribeChoice(
                         selector.HorizontalSelector.Content,
-                        selector.HorizontalSelector.CurrentSelection) + $", {HorizontalHint("change")}";
+                        selector.HorizontalSelector.CurrentSelection);
+                    return choice == null
+                        ? null
+                        : Strings.Format("control.choice_hint", choice, LeftKey(), RightKey());
 
                 case MMSelectable_Slider slider when slider.Slider != null:
-                    return $"{DescribeSlider(slider.Slider)}, {HorizontalHint("adjust")}";
+                    return Strings.Format(
+                        "control.slider_hint", DescribeSlider(slider.Slider), LeftKey(), RightKey());
 
                 case MMSelectable_Dropdown dropdown when dropdown.Dropdown != null:
                     // MMDropdown keeps its current choice in the label text it renders,
                     // which ExtractLabel already picked up, so only the role is missing.
-                    return $"dropdown, {dropdown.Dropdown.Content?.Length ?? 0} options";
+                    return Strings.Format("control.dropdown", dropdown.Dropdown.Content?.Length ?? 0);
 
                 case MMSlider bare:
                     return DescribeSlider(bare);
 
                 case Toggle unityToggle:
-                    return unityToggle.isOn ? "on" : "off";
+                    return OnOff(unityToggle.isOn);
 
                 case Button _:
-                    return "button";
+                    return Strings.Get("control.button");
             }
 
             return null;
@@ -235,12 +240,12 @@ namespace CultAccess.UI
             if (index < 0 || index >= content.Length) return null;
 
             var value = RichText.Clean(content[index]);
-            return $"{value}, {index + 1} of {content.Length}";
+            return Strings.Format("control.choice", value, index + 1, content.Length);
         }
 
         private static string DescribeSlider(Slider slider)
         {
-            if (slider == null) return "slider";
+            if (slider == null) return Strings.Get("control.slider");
 
             // The value as the game displays it, so the spoken value is the one a sighted player
             // reads. Percentage sliders show their raw value with a percent sign: Text Scale reads
@@ -248,39 +253,39 @@ namespace CultAccess.UI
             if (slider is MMSlider mm)
             {
                 var shown = ControlValueText.SliderDisplay(mm);
-                if (shown.Length > 0) return $"slider, {shown}";
+                if (shown.Length > 0) return Strings.Format("control.slider_value", shown);
 
                 if (mm.GetCustomDisplayFormat != null)
                 {
                     var formatted = RichText.Clean(mm.GetCustomDisplayFormat(slider.value));
-                    if (formatted.Length > 0) return $"slider, {formatted}";
+                    if (formatted.Length > 0) return Strings.Format("control.slider_value", formatted);
                 }
             }
 
             var range = slider.maxValue - slider.minValue;
-            if (range <= 0f) return "slider";
+            if (range <= 0f) return Strings.Get("control.slider");
 
             var percent = Mathf.RoundToInt((slider.value - slider.minValue) / range * 100f);
-            return $"slider, {percent} percent";
+            return Strings.Format("control.slider_percent", percent);
         }
 
-        private static string HorizontalHint(string verb)
-        {
-            const int uiHorizontalAction = 35;
-            var left = BindingDump.KeyboardBindingsForAction(uiHorizontalAction, Pole.Negative);
-            var right = BindingDump.KeyboardBindingsForAction(uiHorizontalAction, Pole.Positive);
+        private static string OnOff(bool on) => Strings.Get(on ? "control.on" : "control.off");
 
-            return left.Length > 0 && right.Length > 0
-                ? $"{left} and {right} {verb}"
-                : $"left and right {verb}";
-        }
+        private const int UiHorizontalAction = 35;
+        private const int ConfirmAction = 38;
 
-        private static string ConfirmHint(string verb)
-        {
-            const int confirmAction = 38;
-            var confirm = BindingDump.KeyboardBindingsForAction(confirmAction);
-            return confirm.Length > 0 ? $"{confirm} to {verb}" : $"confirm to {verb}";
-        }
+        private static string LeftKey() =>
+            KeyOr(BindingDump.KeyboardBindingsForAction(UiHorizontalAction, Pole.Negative), "control.key_left");
+
+        private static string RightKey() =>
+            KeyOr(BindingDump.KeyboardBindingsForAction(UiHorizontalAction, Pole.Positive), "control.key_right");
+
+        private static string ConfirmKey() =>
+            KeyOr(BindingDump.KeyboardBindingsForAction(ConfirmAction), "control.key_confirm");
+
+        /// <summary>The bound key's name, or a word for the action when nothing is bound.</summary>
+        private static string KeyOr(string key, string fallbackKey) =>
+            key.Length > 0 ? key : Strings.Get(fallbackKey);
 
         /// <summary>
         /// Collect the widget's own text. Text under a *nested* Selectable belongs to a

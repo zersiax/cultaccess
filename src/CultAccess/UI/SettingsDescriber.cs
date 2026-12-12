@@ -28,7 +28,7 @@ namespace CultAccess.UI
             var navigator = settings.GetComponentInChildren<SettingsTabNavigatorBase>(true);
             if (navigator == null || navigator._tabs == null || navigator._tabs.Length == 0)
             {
-                description = "Settings";
+                description = Strings.Get("settings.title");
                 return true;
             }
 
@@ -53,17 +53,17 @@ namespace CultAccess.UI
 
             var tabName = TabName(current);
             var tabPart = availableCount > 0 && availablePosition > 0
-                ? $"{tabName} tab, {availablePosition} of {availableCount}"
-                : $"{tabName} tab";
+                ? Strings.Format("settings.tab_position", tabName, availablePosition, availableCount)
+                : Strings.Format("settings.tab", tabName);
 
             const int pageLeftAction = 43;
             const int pageRightAction = 44;
             var previous = BindingDump.KeyboardBindingsForAction(pageLeftAction);
             var next = BindingDump.KeyboardBindingsForAction(pageRightAction);
-            if (previous.Length == 0) previous = "page left";
-            if (next.Length == 0) next = "page right";
+            if (previous.Length == 0) previous = Strings.Get("control.key_page_left");
+            if (next.Length == 0) next = Strings.Get("control.key_page_right");
 
-            description = $"Settings. {tabPart}. {previous} previous tab, {next} next tab";
+            description = Strings.Format("settings.context", tabPart, previous, next);
             return true;
         }
 
@@ -139,7 +139,7 @@ namespace CultAccess.UI
 
         private static string TabName(SettingsTab tab)
         {
-            if (tab == null) return "Current";
+            if (tab == null) return Strings.Get("settings.current_tab");
 
             var label = tab.Button == null ? string.Empty : SelectableDescriber.ExtractLabel(tab.Button);
             if (label.Length > 0) return label;
