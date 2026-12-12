@@ -500,6 +500,7 @@ fishing.start = Fishing. {0} fish in the water. Hold {1} to charge the cast and 
 fishing.start_auto = Fishing. Auto Fish is on, so the game casts and reels for you. {0} stops.
 fishing.line_in = Line in the water. Wait for a bite.
 fishing.fish_coming = A fish is coming.
+fishing.lost_interest = The fish lost interest.
 # {0} is the interact key.
 fishing.nothing_near = Nothing is near the hook. Hold {0} to reel in, then cast again.
 # {0} is the interact key.

@@ -333,7 +333,17 @@ namespace CultAccess.UI
                 return;
             }
 
-            if (_chaseSpoken || _nothingNearSpoken) return;
+            // The game drops the chase when the hook moves too far from the fish
+            // (Fishable.fishInterestMaxDistance). Another fish can still take an interest.
+            if (_chaseSpoken)
+            {
+                _chaseSpoken = false;
+                _nothingNearSpoken = true;
+                Say(Strings.Get("fishing.lost_interest"));
+                return;
+            }
+
+            if (_nothingNearSpoken) return;
             if (Time.unscaledTime - _enteredAt < NothingNearDelay) return;
 
             _nothingNearSpoken = true;

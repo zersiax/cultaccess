@@ -2,7 +2,14 @@
 
 What is this world coming to that we split these up. Anyway:
 
-## 0.3.1
+## 0.3.2
+
+### Fishing
+
+* Fishing talks now. It tells you how many fish are in the water, then every step: line in, a fish is coming, it lost interest, fish on, caught, got away.
+* While you hold to charge the cast, a steady tone means letting go right now drops the hook near a fish.
+* Once something bites, the tone means the needle is in the zone. High beeps mean it's too high, so let go. Low beeps mean too low, so hold.
+* The game's own Auto Fish (Settings, Accessibility) still works. With it on you just get the play-by-play.
 
 ### Other mods
 
@@ -50,6 +57,10 @@ What is this world coming to that we split these up. Anyway:
 * Autowalk mutes the pathfinder beacon while it's walking you, since it's doing the steering anyway. Enemy beeps keep going.
 * A gibberish placeholder ("asdasdasd...") stopped getting read out when a room loads.
 * Flickering fire in the intro isn't listed as a character anymore.
+* The Store banner on the main menu reads the ad that's actually showing, once, instead of two of them mashed together.
+* Left the detail level on diagnostic? The mod reminds you at startup now, and the setting says it's for bug reports. Normal is the one to play on.
+* The route choice between rooms names your actual accept and back keys instead of always E and F.
+* A lot more of what the mod says can be translated now: menu controls, the inventory, cooking and crafting.
 * The game updated on December 11th. The mod loads and hooks in fine on the new version. If something stopped talking, send me a log.
 
 ## 0.2.3

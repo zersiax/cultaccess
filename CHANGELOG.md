@@ -12,6 +12,51 @@ on, each release states its own.
 
 ---
 
+## [0.3.2] — 2026-12-12
+
+0.3.1 was not published either. This adds fishing, two menu fixes and the first large pass of
+spoken text through the translation catalogue. Game version: **Cult of the Lamb 1.5.26.1060**
+(Steam). Everything below is built and unit-tested but **not yet heard in game**; fishing in
+particular is written from the game's code alone.
+
+### Added
+
+- **Fishing.** Every phase is spoken, since the game says none of them in words: the start,
+  with the number of fish in the water and the keys; line in; a fish coming; nothing near the
+  hook after 2.5 seconds; the fish losing interest; fish on; slipping, when the catch meter falls below a quarter; caught,
+  with the item's name; got away; reeled in empty; stopped. With the game's Auto Fish off, two
+  cues cover the parts that are only drawn:
+  - **The cast.** While Interact is held, a steady tone plays while releasing would land the
+    hook within reach of a fish. The landing point is worked out the way the game's cast does it
+    (direction from the spot's lock position, distance from the cast strength). "Within reach"
+    is 0.8 of the game's attraction radius (3 units), a margin for fish that move; it may need
+    tuning once heard.
+  - **The bite.** The tone plays while the needle is in the zone, by the game's own overlap
+    test. Outside it a chirp repeats every 0.2 seconds, high when the needle is above the zone
+    and low when below.
+  An escape is announced from the game's `NoCatch` call, because the state stays unchanged for
+  2.3 seconds after it while the Lamb stamps. Logged as `[fishing]`.
+- **A reminder about diagnostic detail.** While the detail level is diagnostic, the mod says so
+  at startup and names where to change it. A public player's log showed a whole session with
+  every item ending in its internal name.
+
+### Changed
+
+- **Store banner.** The main menu's store banner rotates ads every ten seconds by cross-fading
+  two message slots, and both were read: "New Store Items!, DLC Coming Soon!, Store, button". It
+  now reads only the current ad, its button text, and that it opens the web browser.
+- **Detail level wording.** The diagnostic value reads "diagnostic, for bug reports", and the
+  setting's description says to switch back to normal afterwards.
+- **Spoken text through the catalogue.** Control roles and states (on, off, button, slider,
+  dropdown, unavailable, the key hints), the settings tab context, the route-choice context, the
+  panel reader's empty-panel lines, the inventory and player details pages, cooking, tailoring
+  and the recipe list now come from `lang/english.txt` as whole-phrase templates, 94 new keys;
+  110 counting fishing and the store banner. The English wording is unchanged except:
+  - the route-choice hint names the bound accept and back keys instead of always "E" and "F";
+  - an undercooked or burned meal is called by the game's own name for it, not "Burned Meal";
+  - the inventory's fallback for unbound page keys says "page left" and "page right".
+  The other 14 catalogues do not have these keys yet, so they read in English there, as before.
+
 ## [0.3.1] — 2026-12-12
 
 0.3.0 was never published. This is it after its first launch on the updated game: the gaps

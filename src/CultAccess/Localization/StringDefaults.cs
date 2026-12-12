@@ -760,6 +760,7 @@ namespace CultAccess.Localization
                 { "fishing.start_auto", "Fishing. Auto Fish is on, so the game casts and reels for you. {0} stops." },
                 { "fishing.line_in", "Line in the water. Wait for a bite." },
                 { "fishing.fish_coming", "A fish is coming." },
+                { "fishing.lost_interest", "The fish lost interest." },
                 { "fishing.nothing_near", "Nothing is near the hook. Hold {0} to reel in, then cast again." },
                 { "fishing.fish_on", "Fish on! Hold {0} to push the needle up and let go to let it fall. Keep it in the zone: a steady tone means inside, high beeps too high, low beeps too low." },
                 { "fishing.fish_on_auto", "Fish on! Auto Fish is reeling it in." },
