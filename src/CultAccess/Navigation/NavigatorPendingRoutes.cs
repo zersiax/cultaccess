@@ -19,6 +19,17 @@ namespace CultAccess.Navigation
                 ? Time.unscaledTime + AutoAnnounceInterval
                 : 0f;
             _suppressRecoveredRouteDirection = recovered;
+
+            if (target.UsesDirectGuidance)
+            {
+                RouteFollower.Stop();
+                UpdateBeaconTarget();
+                Plugin.Log.LogInfo(
+                    $"[nav route] mode=direct target=\"{target.Name}\" " +
+                    "reason=scripted-proximity-conversation");
+                return;
+            }
+
             UpdateBeaconTarget();
             RouteFollower.Start(
                 player.position, target.PathPosition, OnRouteChanged, OnRouteFailed);
@@ -34,7 +45,7 @@ namespace CultAccess.Navigation
         {
             _tracked = target;
             RouteFollower.Stop();
-            if (hadActiveRoute && UseBeacon) Audio.Beacon.ClearNavigation();
+            if (hadActiveRoute) Audio.Beacon.ClearNavigation();
 
             var blockers = RouteBlockerInspector.Inspect(snapshot, target);
             _pendingRoute = new PendingRouteState

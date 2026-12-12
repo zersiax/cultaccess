@@ -80,6 +80,7 @@ namespace CultAccess.Audio
             foreach (var health in team)
             {
                 if (health == null || !health.gameObject.activeInHierarchy) continue;
+                if (!Combat.CurrentRoomEnemyScope.Contains(health)) continue;
 
                 // A corpse that has not despawned is still in the list. Announcing it as a
                 // live threat is worse than staying quiet about it.

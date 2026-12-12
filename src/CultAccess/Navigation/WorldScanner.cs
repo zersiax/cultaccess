@@ -144,6 +144,18 @@ namespace CultAccess.Navigation
             foreach (var health in team)
             {
                 if (health == null || !health.gameObject.activeInHierarchy) continue;
+                if (!Combat.CurrentRoomEnemyScope.Contains(health, out var rejection))
+                {
+                    if (Diagnostics.NavigationDiagnostics.Enabled)
+                    {
+                        var position = health.transform.position;
+                        Plugin.Log.LogInfo(
+                            $"[scan enemy scope] excluded=\"{EnemyName(health)}\" " +
+                            $"world=({position.x:0.00},{position.y:0.00},{position.z:0.00}) " +
+                            $"reason=\"{rejection}\"");
+                    }
+                    continue;
+                }
 
                 var transform = health.transform;
                 if ((transform.position - origin).sqrMagnitude > radiusSquared) continue;

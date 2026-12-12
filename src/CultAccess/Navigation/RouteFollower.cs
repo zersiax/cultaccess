@@ -79,7 +79,10 @@ namespace CultAccess.Navigation
             _routeFailed = null;
         }
 
-        public static void Tick(Vector3 position, Vector3 target)
+        public static void Tick(
+            Vector3 position,
+            Vector3 target,
+            bool postPathApproach = false)
         {
             _waypointDepth = position.z;
             if (_awaitingPath && Time.unscaledTime - _pathRequestedAt > PathTimeout)
@@ -96,22 +99,28 @@ namespace CultAccess.Navigation
                 return;
             }
 
-            AdvanceWaypoints(position, target);
+            AdvanceWaypoints(position, target, postPathApproach);
         }
 
         /// <summary>Inspect the exact graph nodes used by the preflight route gate.</summary>
         public static ReachabilitySnapshot InspectReachability(Vector3 from, Vector3 to) =>
             ReachabilitySnapshot.Inspect(from, to);
 
-        private static void AdvanceWaypoints(Vector3 position, Vector3 target)
+        private static void AdvanceWaypoints(
+            Vector3 position,
+            Vector3 target,
+            bool postPathApproach)
         {
             if (_pathExhausted)
             {
                 // Re-requesting unchanged endpoints every frame caused rapid-fire speech
                 // and beacon resets. Either endpoint moving far enough is real evidence
                 // that a path to a moving enemy can now differ.
-                if (PlanarDistance(position, _pathExhaustedAt) > RerouteDistance ||
-                    PlanarDistance(target, _pathExhaustedTarget) > RerouteDistance)
+                if (RoutePlanarMath.ShouldRerouteExhausted(
+                        PlanarDistance(position, _pathExhaustedAt),
+                        PlanarDistance(target, _pathExhaustedTarget),
+                        RerouteDistance,
+                        postPathApproach))
                 {
                     _pathExhausted = false;
                     RequestPath(position, target);

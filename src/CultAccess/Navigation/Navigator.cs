@@ -201,6 +201,13 @@ namespace CultAccess.Navigation
                 return;
             }
 
+            if (target.UsesDirectGuidance)
+            {
+                StartRoute(target, player, recovered: false);
+                Speaker.Say($"Guiding directly to {target.Name}.");
+                return;
+            }
+
             EnsureGraphHook();
             var reachability = RouteFollower.InspectReachability(
                 player.position, target.PathPosition);
@@ -247,7 +254,10 @@ namespace CultAccess.Navigation
             _postPathInstructionAnnounced = false;
             RouteFollower.Stop();
 
-            if (UseBeacon) Audio.Beacon.ClearNavigation();
+            // Clear owned state even if the player changed to speech-only guidance while
+            // walking; otherwise the intro-only priority override could leak into a later
+            // route when beacon guidance is enabled again.
+            Audio.Beacon.ClearNavigation();
 
             if (announce) Speaker.Say("Guidance stopped.");
         }
@@ -359,8 +369,8 @@ namespace CultAccess.Navigation
                 Compass.DescribeTravelDistance(stepDistance),
                 _tracked.Name,
                 Compass.DescribeDistance(remaining),
-                // A fresh open dungeon door first routes to the reachable threshold;
-                // the transition-trigger centre is a separate final direct approach.
+                // An automatic door first routes to its reachable threshold; the
+                // transition-trigger centre is a separate final direct approach.
                 finalStep,
                 changedHeading,
                 firstInstruction,
@@ -400,9 +410,9 @@ namespace CultAccess.Navigation
         }
 
         /// <summary>
-        /// Open base dungeon doors have a short, intentional off-graph continuation from
-        /// their reachable threshold into the transition collider. Announce that handoff
-        /// immediately so speech-only navigation never becomes step-and-wait at the door.
+        /// Automatic doors can have a short, intentional off-graph continuation from their
+        /// reachable threshold into the transition collider. Announce that handoff immediately
+        /// so speech-only navigation never becomes step-and-wait at the door.
         /// </summary>
         private static bool TrySpeakPostPathInstruction(Transform player)
         {
@@ -486,7 +496,10 @@ namespace CultAccess.Navigation
                 return;
             }
 
-            RouteFollower.Tick(position, _tracked.PathPosition);
+            RouteFollower.Tick(
+                position,
+                _tracked.PathPosition,
+                postPathApproach: _tracked.HasPostPathApproach);
             if (_pendingRoute != null) return;
 
             if (_tracked.HasArrived(player, NavigatorPlayer.ResolveInteractor()))
@@ -512,15 +525,22 @@ namespace CultAccess.Navigation
         {
             if (!UseBeacon || _tracked == null) return;
 
+            // The harmless actors in the opening sacrifice procession are represented as
+            // hostiles, so merely browsing one can leave the enemy beacon selected. During
+            // this one game-authored tutorial interaction, the route must own the shared
+            // sound or walking toward the altar makes the enemy-distance cadence slow down.
+            // Keep the enemy slot intact so normal enemy priority resumes after arrival.
+            var overrideEnemy = _tracked.Interaction is Interaction_IntroKneelAltar;
+
             var waypoint = RouteFollower.CurrentWaypoint;
             if (waypoint.HasValue)
             {
-                Audio.Beacon.SetNavigationPosition(waypoint.Value);
+                Audio.Beacon.SetNavigationPosition(waypoint.Value, overrideEnemy);
                 return;
             }
 
             var offset = _tracked.AimPosition - _tracked.Transform.position;
-            Audio.Beacon.SetNavigationTarget(_tracked.Transform, offset);
+            Audio.Beacon.SetNavigationTarget(_tracked.Transform, offset, overrideEnemy);
         }
 
     }

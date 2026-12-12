@@ -48,6 +48,7 @@ namespace CultAccess.Audio
         private static float _nextPingAt;
         private static bool _loggedFirstPing;
         private static bool _autowalkSuppressed;
+        private static bool _navigationOverridesEnemy;
 
         /// <summary>
         /// Read from the shared cue settings rather than held here, so the beacon appears in
@@ -66,18 +67,27 @@ namespace CultAccess.Audio
         /// </summary>
         internal static void SetNavigationTarget(
             Transform target,
-            Vector3 offset = default(Vector3))
+            Vector3 offset = default(Vector3),
+            bool overrideEnemy = false)
         {
             CaptureEffectiveTarget(out var hadPrevious, out var previous, out var previousMode);
-            if (!NavigationTarget.SetFollow(target, offset)) return;
+            var changed = NavigationTarget.SetFollow(target, offset);
+            changed |= _navigationOverridesEnemy != overrideEnemy;
+            _navigationOverridesEnemy = overrideEnemy;
+            if (!changed) return;
             OnEffectiveTargetChanged(hadPrevious, previous, previousMode);
         }
 
         /// <summary>Point at a fixed world position, such as the next route waypoint.</summary>
-        internal static void SetNavigationPosition(Vector3 position)
+        internal static void SetNavigationPosition(
+            Vector3 position,
+            bool overrideEnemy = false)
         {
             CaptureEffectiveTarget(out var hadPrevious, out var previous, out var previousMode);
-            if (!NavigationTarget.SetPosition(position)) return;
+            var changed = NavigationTarget.SetPosition(position);
+            changed |= _navigationOverridesEnemy != overrideEnemy;
+            _navigationOverridesEnemy = overrideEnemy;
+            if (!changed) return;
             OnEffectiveTargetChanged(hadPrevious, previous, previousMode);
         }
 
@@ -88,7 +98,14 @@ namespace CultAccess.Audio
             OnEffectiveTargetChanged(hadPrevious, previous, previousMode);
         }
 
-        internal static void ClearNavigation() => ClearTarget(NavigationTarget);
+        internal static void ClearNavigation()
+        {
+            CaptureEffectiveTarget(out var hadPrevious, out var previous, out var previousMode);
+            var changed = NavigationTarget.Clear();
+            changed |= _navigationOverridesEnemy;
+            _navigationOverridesEnemy = false;
+            if (changed) OnEffectiveTargetChanged(hadPrevious, previous, previousMode);
+        }
 
         internal static void ClearEnemy() => ClearTarget(EnemyTarget);
 
@@ -96,6 +113,8 @@ namespace CultAccess.Audio
         {
             CaptureEffectiveTarget(out var hadPrevious, out var previous, out var previousMode);
             var changed = EnemyTarget.Clear() | NavigationTarget.Clear();
+            changed |= _navigationOverridesEnemy;
+            _navigationOverridesEnemy = false;
             if (changed) OnEffectiveTargetChanged(hadPrevious, previous, previousMode);
         }
 
@@ -112,15 +131,20 @@ namespace CultAccess.Audio
 
         internal static bool TryGetTargetPosition(out Vector3 position, out string mode)
         {
-            if (EnemyTarget.TryGetPosition(out position, out var enemyFollows))
+            var owner = BeaconOwnership.Resolve(
+                EnemyTarget.Active, NavigationTarget.Active, _navigationOverridesEnemy);
+
+            if (owner == BeaconOwner.Navigation &&
+                NavigationTarget.TryGetPosition(out position, out var navigationFollows))
             {
-                mode = enemyFollows ? "enemy-transform" : "enemy-fixed";
+                mode = navigationFollows ? "navigation-transform" : "navigation-fixed";
                 return true;
             }
 
-            if (NavigationTarget.TryGetPosition(out position, out var navigationFollows))
+            if (owner == BeaconOwner.Enemy &&
+                EnemyTarget.TryGetPosition(out position, out var enemyFollows))
             {
-                mode = navigationFollows ? "navigation-transform" : "navigation-fixed";
+                mode = enemyFollows ? "enemy-transform" : "enemy-fixed";
                 return true;
             }
 
@@ -216,10 +240,16 @@ namespace CultAccess.Audio
         /// for a moment, so gating on it would make the beacon stutter in and out rather than
         /// stop. Engaged is the stable "autowalk is on" state, which is the question being
         /// asked.
+        ///
+        /// The question is who owns the ping, not whether an enemy slot is filled: on the
+        /// intro altar route navigation owns it even with an enemy stored, and autowalk is
+        /// then steering along exactly what the ping would describe.
         /// </summary>
         private static bool SuppressedByAutowalk()
         {
-            var suppressed = Navigation.Autowalk.Engaged && !EnemyTarget.Active;
+            var owner = BeaconOwnership.Resolve(
+                EnemyTarget.Active, NavigationTarget.Active, _navigationOverridesEnemy);
+            var suppressed = Navigation.Autowalk.Engaged && owner == BeaconOwner.Navigation;
 
             // One line per transition, never per ping: a cue that stops needs to be
             // distinguishable in the log from a cue that broke.

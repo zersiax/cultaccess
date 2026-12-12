@@ -11,6 +11,139 @@ Game version tested against throughout: **Cult of the Lamb 1.5.25.1049** (Steam)
 
 ---
 
+## [0.2.9] — 2026-10-31
+
+### Fixed
+
+- Guidance to The Ousted Board Founder no longer alternates between “route opened” and a
+  timeout. Before the regular Lamb exists, the game's A* worker accepts requests but never
+  services their callbacks even though both endpoints are walkable on the same graph area.
+  This one authored proximity encounter now follows its straight trigger corridor directly;
+  every ordinary target retains obstacle-aware A* routing.
+- Enemy distances and bearings now switch from the opening prisoner to `PlayerFarming.Instance`
+  as soon as the regular Lamb is spawned. The still-active prisoner had remained cached as the
+  origin, turning enemies a few metres south into targets reported 20–34 metres north.
+- Enemy navigation, radar, ambient cues, combat counts, and curse diagnostics now discard
+  hostile-registry entries outside the current generated room's floor bounds. The intro keeps
+  prior actors active during the first real fight, so `Health.team2` alone is not a current-room
+  registry. Locations without a generated current room retain the previous behavior.
+
+### Tests
+
+- Added regression coverage for the scripted direct-route exception and current-room enemy
+  bounds. All 32 navigation regressions pass; release builds with no warnings or errors.
+
+## [0.2.8] — 2026-10-31
+
+### Fixed
+
+- The two bespoke control prompts in the opening dungeon are now spoken. The combat dodge
+  tutorial announces that combat is paused and names the live Dodge binding it is waiting for;
+  the chest reward prompt names the live Pause Menu binding that opens the inventory. These
+  prompts contain control glyphs rather than ordinary text and bypass the game's tutorial-card
+  UI, so neither the tutorial reader nor the inventory reader could previously see them.
+- F7 log markers now record the player's state, `Time.timeScale`, and whether the dodge or
+  inventory prompt is active. This distinguishes a game-authored input wait from a mod frame
+  stall at the exact marked frame.
+
+### Tests
+
+- The release build completes with no warnings or errors and all 30 navigation regressions
+  continue to pass.
+
+## [0.2.7] — 2026-10-31
+
+### Fixed
+
+- The One Who Waits conversation in the second room is now modelled as the automatic
+  `IntroDeathSceneManager` proximity encounter it actually is. Guidance targets the nearest
+  point safely inside its authored activation circle, describes that no Interact key is needed,
+  and ends as soon as the player enters the circle. The manager's dormant response conversation
+  is no longer exposed as a duplicate target.
+- Door guidance no longer re-routes back to the inside A* endpoint while the player is making
+  the intended final off-graph approach through the transition trigger. This was the source of
+  the observed east/west loops and reproduced under autowalk; moving physical targets still
+  invalidate an exhausted route normally.
+- The opening rebirth and weapon sequence now announces that controls are intentionally locked
+  for about eight seconds, then announces when control and combat return. The game script sets
+  `CustomAnimation` and waits 7.5 seconds here; there is no hidden tutorial card to dismiss.
+
+### Tests
+
+- Navigation regression suite now covers proximity-circle endpoints and arrival, preservation
+  of an already-triggering player position, and the distinction between an ordinary exhausted
+  route and a door's deliberate post-path continuation. 30 cases pass.
+
+## [0.2.6] — 2026-10-31
+
+### Fixed
+
+- Ordinary exits now route to the full inside-room retreat point the game itself uses after
+  cancelling a world-location exit. Runtime evidence from the reported Intro Dungeon room
+  showed that 0.2.5's `PlayerPosition` endpoint was still on isolated A* area 49 while the
+  player stood on area 46. The physical destination remains the real transition trigger.
+
+### Tests
+
+- Updated the two-endpoint regression to assert the game's
+  `PlayerPosition + GetDoorDirection() * EntranceGoToDistance` contract and retained the final
+  trigger-approach case that protects non-base world-location exits.
+
+## [0.2.5] — 2026-10-30
+
+### Fixed
+
+- Ordinary room exits now give A* the door's authored `PlayerPosition`, the reachable point
+  inside the room, instead of asking it to reach a transition trigger that can sit on a separate
+  graph area. The trigger remains the physical destination: after the route reaches the inside
+  point, guidance continues through the doorway rather than claiming arrival there. Doors with
+  no authored player position retain their previous trigger endpoint.
+
+### Tests
+
+- Added regression coverage for the two-endpoint door flow, the trigger fallback used by custom
+  doors, and the final direct approach relied on by exits in non-base world locations.
+
+## [0.2.4] — 2026-10-24
+
+### Fixed
+
+- During guidance to the opening sacrifice altar, the navigation route temporarily owns the
+  shared beacon even if browsing one of the harmless procession actors left an enemy lock
+  active. The enemy lock is preserved and resumes after guidance ends. Enemy beacons retain
+  priority over every other navigation route.
+
+### Tests
+
+- Added regression coverage for normal enemy-first ownership, the intro-altar exception, and
+  restoration of the stored enemy after that route ends.
+
+## [0.2.3] — 2026-10-21
+
+### Fixed
+
+- Autowalk now supports the opening sacrifice scene's `PlayerPrisonerController`, using
+  its own idle/moving states and yielding to its scripted movement and kneeling animation.
+  Manual input is read through the same gameplay getters as the active controller.
+- A disconnected or blocked route no longer enables autowalk or interrupts its refusal
+  with "Autowalk on." Retrying an existing blocked target repeats the route explanation;
+  losing a route while walking disengages without interrupting navigation's explanation.
+  Successful startup queues its confirmation after the destination announcement.
+- Movement injection is cleared before each frame's checks. Manual steering, pause,
+  scripted movement and combat states immediately regain their axes, and autowalk never
+  reads its own previous heading as manual input.
+
+### Tests
+
+- Added a regression harness that executes the production autowalk implementation and
+  input postfixes with game-boundary doubles. It covers the reported disconnected exit,
+  intro movement, announcement ordering, manual takeover, route recovery, missing input,
+  co-op isolation, movement inversion and stale frames. The build runs it before compiling.
+- Automated in-game validation on **Cult of the Lamb 1.5.26.1058** (Steam): the disconnected
+  east exit preserves its refusal, the prisoner physically walks the real route to the
+  kneel altar, arrival stops autowalk, and the altar starts its scripted conversation.
+  Speech calls were captured at the NVDA provider boundary; this was not an auditory test.
+
 ## [0.2.2] — 2026-08-28
 
 A followers and cult-stats pass, plus two sessions of listening folded back in.

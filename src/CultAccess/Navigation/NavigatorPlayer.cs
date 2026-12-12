@@ -38,6 +38,25 @@ namespace CultAccess.Navigation
 
         public static Transform Resolve()
         {
+            // PlayerFarming is authoritative as soon as the regular Lamb exists. The intro
+            // prisoner remains active during the rebirth handoff, so accepting any active
+            // cached transform first left all bearings measured from the off-screen prisoner.
+            var farming = PlayerFarming.Instance;
+            if (farming != null && farming.gameObject.activeInHierarchy)
+            {
+                var authoritative = farming.transform;
+                if (_cached != authoritative)
+                {
+                    if (_cached != null)
+                        Plugin.Log?.LogInfo(
+                            $"[player resolver] controller handoff " +
+                            $"from={Describe(_cached)} to={Describe(authoritative)}");
+                    _cached = authoritative;
+                    _cachedInteractor = null;
+                }
+                return authoritative;
+            }
+
             if (_cached != null && _cached.gameObject.activeInHierarchy) return _cached;
 
             if (Time.unscaledTime < _nextMissRetryAt) return null;
@@ -53,9 +72,6 @@ namespace CultAccess.Navigation
                 // FindWithTag throws if the tag is not defined in this project.
             }
 
-            if (PlayerFarming.Instance != null)
-                return _cached = PlayerFarming.Instance.transform;
-
             var prisoner = Object.FindObjectOfType<PlayerPrisonerController>();
             if (prisoner != null) return _cached = prisoner.transform;
 
@@ -65,11 +81,15 @@ namespace CultAccess.Navigation
         /// <summary>The game's own authority for whether an interaction is in range.</summary>
         public static Interactor ResolveInteractor()
         {
-            if (_cachedInteractor != null && _cachedInteractor.gameObject.activeInHierarchy)
-                return _cachedInteractor;
-
             var player = Resolve();
             if (player == null) return null;
+
+            if (_cachedInteractor != null && _cachedInteractor.gameObject.activeInHierarchy)
+            {
+                var owner = _cachedInteractor.transform;
+                if (owner == player || owner.IsChildOf(player) || player.IsChildOf(owner))
+                    return _cachedInteractor;
+            }
 
             _cachedInteractor = player.GetComponent<Interactor>() ??
                                 player.GetComponentInParent<Interactor>() ??
@@ -81,6 +101,13 @@ namespace CultAccess.Navigation
         {
             _cached = null;
             _cachedInteractor = null;
+        }
+
+        private static string Describe(Transform transform)
+        {
+            if (transform == null) return "none";
+            var position = transform.position;
+            return $"{transform.name}@({position.x:0.00},{position.y:0.00},{position.z:0.00})";
         }
     }
 }

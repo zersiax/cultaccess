@@ -25,6 +25,7 @@ namespace CultAccess.Diagnostics
 
             var position = "unknown";
             var location = "unknown";
+            var playerState = "unknown";
             try
             {
                 var player = Navigation.NavigatorPlayer.Resolve();
@@ -35,6 +36,10 @@ namespace CultAccess.Diagnostics
                 }
 
                 location = PlayerFarming.Location.ToString();
+                var farming = PlayerFarming.Instance;
+                playerState = farming?.state == null
+                    ? "none"
+                    : farming.state.CURRENT_STATE.ToString();
             }
             catch (System.Exception e)
             {
@@ -42,9 +47,13 @@ namespace CultAccess.Diagnostics
             }
 
             var step = Status.OnboardingTracker.CurrentStep();
+            var dodgePrompt = Active<UIDodgePromptTutorial>();
+            var inventoryPrompt = Active<UIInventoryPromptOverlay>();
             Plugin.Log.LogInfo(
                 $"[mark] #{_count} time={Time.unscaledTime:0.00} player={position} " +
-                $"location={location} onboardingStep=\"{step}\" " +
+                $"location={location} playerState={playerState} timeScale={Time.timeScale:0.###} " +
+                $"dodgePrompt={dodgePrompt} inventoryPrompt={inventoryPrompt} " +
+                $"onboardingStep=\"{step}\" " +
                 $"storyGateClosed={Navigation.StoryLabelGate.Closed}");
 
             // Marker 1 of the 2026-08-26 session was stamped because several follower
@@ -61,6 +70,12 @@ namespace CultAccess.Diagnostics
         }
 
         internal static void Reset() => _count = 0;
+
+        private static bool Active<T>() where T : UnityEngine.Object
+        {
+            try { return UnityEngine.Object.FindObjectOfType<T>() != null; }
+            catch { return false; }
+        }
 
         /// <summary>
         /// Every follower within the scan radius, with what the game says they are doing.

@@ -189,6 +189,7 @@ namespace CultAccess.Combat
         {
             if (health == null) return false;
             if (!health.gameObject.activeInHierarchy) return false;
+            if (!CurrentRoomEnemyScope.Contains(health)) return false;
 
             try
             {

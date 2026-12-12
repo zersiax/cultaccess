@@ -2,6 +2,67 @@
 
 What is this world coming to that we split these up. Anyway:
 
+## 0.2.9
+
+* The conversation route in room two no longer announces that it opened, waits, fails, and
+  repeats. The early intro's pathfinding worker was accepting requests without ever returning
+  them; this one straight scripted approach now follows the encounter's real trigger directly.
+* The first combat room could measure every enemy from the old prisoner, who remains alive and
+  off screen while the regular Lamb is spawned. That is how an enemy five metres south became
+  thirty metres north. Distances, directions, and the beacon now hand over to the regular Lamb.
+* Actors left active in previous intro rooms no longer count as current enemies or produce
+  enemy sounds. The mod checks the current room's actual floor bounds before treating entries in
+  the game's global hostile list as threats.
+
+## 0.2.8
+
+* The two apparent combat freezes marked 1 and 2 were the game's dodge lesson. It freezes time,
+  displays only a dodge-button picture, and waits for you to hold Dodge; it now says “Combat
+  paused. Hold Space to dodge,” using your actual binding instead of assuming Space.
+* The chest prompt marked 4 was another picture-only instruction, this time waiting indefinitely
+  for the inventory button. It now says which key opens the inventory before waiting for it.
+* F7 now records these prompt states, the Lamb's control state, and whether game time is frozen,
+  so the next silent wait identifies itself in the log rather than merely marking a position.
+
+## 0.2.7
+
+* The conversation with The One Who Waits is no longer treated as a disabled E prompt. Guidance
+  leads to the edge of the area that starts it automatically, says that it starts on approach,
+  and no longer lists the follow-up response as a second copy.
+* Exits no longer send you back and forth between the safe pathfinding point and the actual
+  doorway. Once the route reaches the inside edge, both directions and autowalk continue through
+  the trigger without deciding every four metres that the old endpoint needs another visit.
+* The long dead-input spell before the first combat is the game's rebirth and weapon animation:
+  it intentionally locks control for roughly eight seconds. The mod now says when that lock
+  begins and when combat controls are restored, so it no longer sounds like the game froze or a
+  silent tutorial box is waiting for input.
+
+## 0.2.6
+
+* The first doorway correction stopped too close to the exit and could still land on the
+  pathfinder's detached sliver of floor. Guidance now stops at the farther inside point the game
+  already uses when backing you away from a world-map exit, then walks through the real doorway.
+
+## 0.2.5
+
+* Room exits no longer claim they are disconnected merely because the doorway trigger is just
+  beyond the pathfinding floor. Guidance walks to the inside edge first and then continues
+  through the actual exit. World-location exits still use the real doorway as their destination.
+
+## 0.2.4
+
+* On the opening walk to be sacrificed, the beacon now points along the route even if one of
+  the harmless procession actors was selected first. Actual combat keeps its existing enemy
+  priority, and the selected enemy is not forgotten.
+
+## 0.2.3
+
+* Autowalk now works during the opening walk to be sacrificed.
+* If the pathfinder cannot reach something, its explanation is no longer cut off by
+  "Autowalk on." Autowalk stays off until there is a route.
+* Taking the stick, pausing, or entering an animation releases autowalk's movement
+  immediately.
+
 ## 0.2.2
 
 ### Your cult, and your followers. Two new keys.

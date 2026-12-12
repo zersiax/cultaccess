@@ -197,6 +197,7 @@ namespace CultAccess.Combat
             {
                 var health = source[i];
                 if (health == null || !health.gameObject.activeInHierarchy) continue;
+                if (!CurrentRoomEnemyScope.Contains(health)) continue;
                 if (health.CurrentHP <= 0f || !Seen.Add(health.GetInstanceID())) continue;
                 count++;
             }

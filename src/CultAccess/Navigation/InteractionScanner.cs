@@ -10,6 +10,8 @@ namespace CultAccess.Navigation
     /// <summary>Scans prompt-driven interactions and automatic dungeon door triggers.</summary>
     internal static class InteractionScanner
     {
+        private static IntroDeathSceneManager _introDeathScene;
+
         public static void Add(Vector3 origin, float radiusSquared, List<PointOfInterest> found)
         {
             AddDoors(origin, radiusSquared, found);
@@ -55,6 +57,7 @@ namespace CultAccess.Navigation
             List<PointOfInterest> found)
         {
             var deferredByAltar = DeferredAltarConversations();
+            var introManager = ResolveIntroDeathScene();
 
             // FindObjectsOfType includes disabled components on active objects. We normally
             // trust Interaction.interactions, which is maintained by OnEnable/OnDisable, but
@@ -65,12 +68,16 @@ namespace CultAccess.Navigation
                 if (interaction == null) continue;
 
                 var conversation = interaction as Interaction_SimpleConversation;
+                var introDeathScene = introManager != null &&
+                                      ReferenceEquals(conversation, introManager.Conversation)
+                    ? introManager
+                    : null;
                 var liveRegistryEntry = interaction.enabled &&
                                         Interaction.interactions != null &&
                                         Interaction.interactions.Contains(interaction);
                 var dormantConversation = conversation != null && !conversation.Spoken;
 
-                if (!liveRegistryEntry && !dormantConversation) continue;
+                if (!liveRegistryEntry && !dormantConversation && introDeathScene == null) continue;
 
                 // Label getters frequently dereference their owning structure. Placement
                 // previews and other unregistered components have no fully assigned brain,
@@ -87,6 +94,14 @@ namespace CultAccess.Navigation
                 var weaponPodium = interaction as Interaction_WeaponSelectionPodium;
                 var templeBossDoor = interaction as Interaction_TempleBossDoor;
                 var followerInteraction = interaction as interaction_FollowerInteraction;
+                if (introManager != null &&
+                    ReferenceEquals(conversation, introManager.ConversationResponse))
+                {
+                    Diagnostics.NavigationDiagnostics.LogInteractionScan(
+                        interaction, state, classification, null, included: false,
+                        "scripted response; starts from the preceding dialogue");
+                    continue;
+                }
                 if (basePassage != null && !BasePassage.ShouldInclude(basePassage))
                 {
                     Diagnostics.NavigationDiagnostics.LogInteractionScan(
@@ -111,7 +126,9 @@ namespace CultAccess.Navigation
 
                 var transform = interaction.transform;
                 var returningToBase = false;
-                var aimPosition = basePassage == null
+                var aimPosition = introDeathScene != null
+                    ? IntroDeathConversationTarget.Approach(introDeathScene, origin)
+                    : basePassage == null
                     ? dungeonDoor == null
                         ? transform.position + interaction.ActivatorOffset
                         : DungeonDoorPassage.Aim(dungeonDoor, dungeonDoorState)
@@ -144,7 +161,10 @@ namespace CultAccess.Navigation
                     DungeonDoor = dungeonDoor,
                     WeaponPodium = weaponPodium,
                     TempleBossDoor = templeBossDoor,
-                    AimPositionOverride = basePassage == null ? (Vector3?)null : aimPosition,
+                    IntroDeathScene = introDeathScene,
+                    AimPositionOverride = basePassage == null && introDeathScene == null
+                        ? (Vector3?)null
+                        : aimPosition,
                     IsReturnPassage = basePassage != null && returningToBase,
                 };
                 found.Add(point);
@@ -154,10 +174,26 @@ namespace CultAccess.Navigation
                     Diagnostics.NavigationDiagnostics.LogDungeonDoorScan(point, state);
                 else if (weaponPodium != null)
                     Diagnostics.NavigationDiagnostics.LogWeaponPodiumScan(point, state);
+                else if (introDeathScene != null)
+                    Diagnostics.NavigationDiagnostics.LogIntroDeathConversationScan(
+                        point, introDeathScene, state);
                 else
                     Diagnostics.NavigationDiagnostics.LogInteractionScan(
                         interaction, state, classification, name, included: true, null);
             }
+        }
+
+        private static IntroDeathSceneManager ResolveIntroDeathScene()
+        {
+            if (_introDeathScene != null &&
+                _introDeathScene.gameObject.activeInHierarchy)
+                return _introDeathScene;
+
+            // Cached because a catalogue refresh already performs the expensive world-wide
+            // Interaction scan. This exact manager exists only in the opening death scene;
+            // another FindObjectsOfType walk on every combat self-heal would turn a narrow
+            // correctness fix into additional frame hitching.
+            return _introDeathScene = Object.FindObjectOfType<IntroDeathSceneManager>();
         }
 
         private static void AddDoors(Vector3 origin, float radiusSquared, List<PointOfInterest> found)
