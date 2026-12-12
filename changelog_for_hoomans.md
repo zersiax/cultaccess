@@ -2,58 +2,42 @@
 
 What is this world coming to that we split these up. Anyway:
 
-## 0.2.9
+## 0.3.0
 
-* The conversation route in room two no longer announces that it opened, waits, fails, and
-  repeats. The early intro's pathfinding worker was accepting requests without ever returning
-  them; this one straight scripted approach now follows the encounter's real trigger directly.
-* The first combat room could measure every enemy from the old prisoner, who remains alive and
-  off screen while the regular Lamb is spawned. That is how an enemy five metres south became
-  thirty metres north. Distances, directions, and the beacon now hand over to the regular Lamb.
-* Actors left active in previous intro rooms no longer count as current enemies or produce
-  enemy sounds. The mod checks the current room's actual floor bounds before treating entries in
-  the game's global hostile list as threats.
+### Other mods
 
-## 0.2.8
+* Other mods' settings now live in the F2 menu, under Other mods. Each mod gets its own page, split into the sections its author already uses. Toggles toggle, sliders slide, and anything I can't safely edit still tells you what it's set to.
+* Other mods' hotkeys can be rebound from there too. Enter, then press the key you want. Escape cancels, Delete unbinds.
+* If another mod grabs a key this mod uses (looking at you, Cult of QoL, with your arrow keys), that mod's key gets cleared at startup. Never moved to some other key, just cleared, and you can bind it again in Other mods. Don't want that? There's a switch.
 
-* The two apparent combat freezes marked 1 and 2 were the game's dodge lesson. It freezes time,
-  displays only a dodge-button picture, and waits for you to hold Dodge; it now says “Combat
-  paused. Hold Space to dodge,” using your actual binding instead of assuming Space.
-* The chest prompt marked 4 was another picture-only instruction, this time waiting indefinitely
-  for the inventory button. It now says which key opens the inventory before waiting for it.
-* F7 now records these prompt states, the Lamb's control state, and whether game time is frozen,
-  so the next silent wait identifies itself in the log rather than merely marking a position.
+### Minigames
 
-## 0.2.7
+* Rebuilding a bed, building a snowman, putting out fires and the drum circle now have cues. Same idea as cooking: a tone means a press will land.
+* Snowman: the tone means a perfect drop on top of your last snowball, because a wonky stack falls over two snowballs later. The first one goes wherever you like.
+* Putting out fires: the whole button sequence is read out at the start, then a chirp each time the cursor reaches a point.
+* Drums: every note chirps as it becomes hittable, panned and pitched for its drum, so it works without stereo too.
+* Knucklebones reads now. A column tells you its dice, its score, and what dropping the die in your hand there would do: what you'd score, and which of their dice get smashed. F8 reads the whole board.
+* The Refinery tells you what things cost against what you have, and what's queued or refining right now.
 
-* The conversation with The One Who Waits is no longer treated as a disabled E prompt. Guidance
-  leads to the edge of the area that starts it automatically, says that it starts on approach,
-  and no longer lists the follow-up response as a second copy.
-* Exits no longer send you back and forth between the safe pathfinding point and the actual
-  doorway. Once the route reaches the inside edge, both directions and autowalk continue through
-  the trigger without deciding every four metres that the old endpoint needs another visit.
-* The long dead-input spell before the first combat is the game's rebirth and weapon animation:
-  it intentionally locks control for roughly eight seconds. The mod now says when that lock
-  begins and when combat controls are restored, so it no longer sounds like the game froze or a
-  silent tutorial box is waiting for input.
+### The intro, again
 
-## 0.2.6
+* On the walk to be sacrificed, the beacon follows the route even if you looked at one of the procession folks first.
+* Exits stopped claiming they can't be reached, and the pathfinder stopped bouncing you back and forth in front of doorways.
+* The One Who Waits is guided to as the walk-up conversation it is, instead of a greyed-out E prompt, and the route to him no longer loops.
+* The rebirth animation tells you controls are locked for a few seconds, and when you have them back.
+* The dodge lesson and the chest both wait for a button and only show you a picture of it. They now say which key, your key, not the default.
+* In the first fight, enemy distances are measured from you instead of from where the prisoner was standing, and leftovers from earlier rooms don't count as enemies anymore.
 
-* The first doorway correction stopped too close to the exit and could still land on the
-  pathfinder's detached sliver of floor. Guidance now stops at the farther inside point the game
-  already uses when backing you away from a world-map exit, then walks through the real doorway.
+### Fixes from your logs
 
-## 0.2.5
+* The tutorial kept telling you to indoctrinate your new follower long after you had. It only says that now while somebody is actually waiting.
+* Settings that pick from a list read their value once instead of three times. Sliders read the number the game shows, instead of a made-up percentage next to it.
+* Walking directions keep quiet while the pause menu or the inventory is open.
 
-* Room exits no longer claim they are disconnected merely because the doorway trigger is just
-  beyond the pathfinding floor. Guidance walks to the inside edge first and then continues
-  through the actual exit. World-location exits still use the real doorway as their destination.
+### Other stuff
 
-## 0.2.4
-
-* On the opening walk to be sacrificed, the beacon now points along the route even if one of
-  the harmless procession actors was selected first. Actual combat keeps its existing enemy
-  priority, and the selected enemy is not forgotten.
+* Autowalk mutes the pathfinder beacon while it's walking you, since it's doing the steering anyway. Enemy beeps keep going.
+* The game updated on December 11th. Everything lines up on paper, SHOULD, keyword should, work. If something stopped talking, send me a log.
 
 ## 0.2.3
 

@@ -7,9 +7,105 @@ against the mod's own features.
 Thunderstore; it is a GitHub release aimed at testers. Parts of it have never been confirmed
 by anyone but the author — `TESTING.txt` in the download lists which, and what to send back.
 
-Game version tested against throughout: **Cult of the Lamb 1.5.25.1049** (Steam).
+Game version tested against: **Cult of the Lamb 1.5.25.1049** (Steam) up to 0.2.2. From 0.2.3
+on, each release states its own.
 
 ---
+
+## [0.3.0] — 2026-12-12
+
+Merges the September feature work (never released) with the 0.2.3 to 0.2.9 intro fixes (never
+published), plus three fixes from a player's 0.2.2 log. Built on `release/0.3.0`.
+
+### Added
+
+- **Other mods' settings in the F2 menu.** `UI/ForeignConfigPages` renders every other BepInEx
+  plugin's `ConfigFile` under a new Other mods branch, shown only when something is behind it.
+  The tree is plugin, then the author's own `ConfigDefinition.Section`, then the setting; a
+  single-section plugin is flattened and a section over thirty entries splits into alphabetical
+  ranges. `bool` toggles, enums become choices, `int`/`float` become sliders when the author
+  declared an `AcceptableValueRange`; anything else is a read-only `Display` row rather than
+  hidden. Writes go through `ConfigEntryBase.BoxedValue`, so the owning plugin's own
+  `SettingChanged` handlers fire. Section labels are stripped of decoration (Cult of QoL boxes
+  all thirty of its sections in en-dashes). Rebuilt on open, never cached.
+- **Rebinding other mods' keys.** `KeyCode` and `KeyboardShortcut` settings are
+  `ConfigItemKind.KeyBind` rows: Enter captures the next key, Escape cancels, Delete unbinds.
+  Left and right never edit a key row, so browsing cannot rebind anything. The capture accepts
+  every key, arrows and Enter included. `Keys.FirstDown()` reads the key directly, not through
+  Rewired, and skips the mouse and joystick ranges.
+- **Hotkey collision detection and clearing.** `Diagnostics/LoadedPlugins` reads every other
+  plugin's live config at the first Update (an inventory taken in our own Awake only sees the
+  plugins that sort before us), compares each foreign binding against this mod's live
+  bindings, and logs `[plugins] binding` and `[plugins] collision`. `UnbindConflictingHotkeys`,
+  default on, clears the other mod's side only — never rebinds, never touches ours — written
+  into that mod's own config so it persists and is visible there.
+- **Minigame cues** on a new pure `UI/TrackerWindowMath` shared with cooking, which now runs on
+  it with the same numbers: Rebuild Bed (sustained tone in the window, lead chirp,
+  `[bed window]`); Build Snowman (the tone marks *perfect* relative to the previous snowball,
+  the first drop is silent, nothing while `isSnowballSequencePlaying`, `[snowman]`); Extinguish
+  (the rolled sequence is spoken once at `Begin`, a chirp per arrival, a spoken failure;
+  button names from the live bindings, `[extinguish]`); the drum circle (a chirp as each note
+  turns `Ready`, lane encoded as both pan and pitch so it survives mono output, no lead cue
+  because at 0.43 s between notes a lead lands inside the previous window; the result is
+  spoken once with the game's own mood bands). All observation only.
+- **Knucklebones.** `UI/KnucklebonesDescriber`: a column reads its dice, its score and the
+  consequence of placing the held die — the new score and the opponent dice destroyed — from
+  the game's own `NumMatchingDice` and `UpdateScore` rule. A full column says so. F8 reads both
+  boards and totals. The held die is a coroutine local, inferred as the die in
+  `_diceContainer` no column claims; `[knucklebones] held=` exists to catch that being wrong.
+- **The Refinery.** `UI/RefineryDescriber`, built from `Structures_Refinery` rather than the
+  info card: cost spoken against what the player holds, queued versus refining with a
+  percentage, and F8 reads the queue. Written from source; this save has not unlocked it.
+
+### Changed
+
+- The navigation beacon is silent while autowalk is engaged and navigation owns the ping.
+  Ownership is `BeaconOwnership.Resolve`, so the intro altar route (where navigation owns the
+  beacon over a stored enemy) is silenced too; an enemy-owned beacon keeps pinging. One
+  `[beacon] navigation ping suppressed=` line per transition.
+- Harmony patch classes are applied one at a time. A bad target costs its own class and is
+  named in the log, and the applied count is always logged. `scripts/check-patch-targets.py`
+  runs in `build.ps1` and fails the build on a target its type does not declare. This came
+  from a September development build in which one inherited-method target aborted `PatchAll`
+  and silently disabled autowalk for a whole session; no release carried it.
+
+### Fixed
+
+- **The onboarding step kept asking for an indoctrination that was already done.** The game
+  leaves `CurrentOnboardingPhase` at `Indoctrinate` through lumber, stone, the cooking fire and
+  the first meal, until the next dungeon return or a second follower (`Onboarding.Start`). The
+  status readout kept appending "Next step, indoctrinate your new follower" after the objective
+  had completed. The Indoctrinate phases now produce that step only while
+  `Followers_Recruit` is non-empty; the intro rescue adds the recruit before the phase is set
+  (`EnemyOnboarding`), so the announcement on reaching the base is unchanged. Reported from a
+  player's 0.2.2 log.
+- **Selectors read their value three times, sliders contradicted themselves.**
+  `MMHorizontalSelector` draws its choice into `_text` and `_textHelper`, and `MMSlider` into
+  `_valueText`, all under the focusable proxy, so the label picked them up before the state
+  added the value: "Language, English, English, English, 1 of 15". Sliders without a custom
+  formatter then added a position-in-range figure beside the game's own text: "Text Scale,
+  100%, slider, 0 percent". New `UI/ControlValueText` leaves the control's value texts out of
+  its label, and a slider speaks the text the game displays. Lookups are by name and logged
+  as `[control value]` if missing. Same player log, from the Settings tabs.
+- **Walking directions spoke over paused menus.** The automatic re-announce ran on
+  `Time.unscaledTime` with no pause gate, so in the pause menu and the inventory (both opened
+  through `UIManager.SetMenuInstance` with a time scale of zero) a direction followed every
+  menu row. Automatic announcements now wait while `Time.timeScale` is zero, matching the
+  soundscape and autowalk. The on-demand key still answers.
+
+### Compatibility
+
+- Steam updated the game to **1.5.26.1060** on 2026-12-11. Built against it with zero
+  warnings. A fresh decompile showed 70 changed files; all 112 Harmony targets and 118 named
+  reflection lookups resolve. The only public signature changes are three `GameManager.WaitFor*`
+  methods (now return `Coroutine`) and an added interface on `EnemySpawner`; the mod uses none
+  of them. **Not yet run on 1.5.26.1060.**
+
+### Tests
+
+- Pure tests: onboarding now pins that the Indoctrinate phases are silent with nobody pending,
+  and that the Shrine platform wording needs both a pending recruit and its objective.
+  Navigation regressions: 32 pass.
 
 ## [0.2.9] — 2026-10-31
 
