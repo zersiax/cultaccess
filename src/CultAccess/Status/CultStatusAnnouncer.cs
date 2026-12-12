@@ -89,7 +89,7 @@ namespace CultAccess.Status
                     new CultBar(
                         CultBarKind.Warmth,
                         WarmthBar.WarmthNormalized,
-                        data.ShowCultWarmth,
+                        data.ShowCultWarmth && WarmthOnScreen(data),
                         FollowerBrainStats.LockedWarmth),
                     data.Followers?.Count ?? 0,
                     data.Followers_Dead?.Count ?? 0);
@@ -115,6 +115,11 @@ namespace CultAccess.Status
             }
 
             var text = CultStatusText.Status(snapshot.Value);
+
+            // Woolhaven's season wheel is a picture on the same HUD as the bars.
+            var season = SeasonAnnouncer.StatusClause();
+            if (season.Length > 0) text = Localization.Strings.Format("season.clause", text, season);
+
             Log("requested", snapshot.Value, text);
             Speaker.Say(text, SpeechPriority.Now);
         }
@@ -159,11 +164,81 @@ namespace CultAccess.Status
             for (var i = 0; i < bars.Length; i++)
                 Evaluate(bars[i], States[i], atBase);
 
+            EvaluateFurnace(data, atBase);
+
             if (!_baselined)
             {
                 _baselined = true;
                 Log("baseline", snapshot.Value, string.Empty);
             }
+        }
+
+        /// <summary>
+        /// Whether a sighted player can see the warmth bar. <c>ShowCultWarmth</c> is a one-time
+        /// reveal that stays true all year; the HUD (<c>WarmthBar.Update</c>) shows the bar only
+        /// in winter, and the cult menu (<c>CultMenu</c>) also from late in spring with a weather
+        /// vane. Gating on the reveal alone read the furnace's fuel all year, with a low warning
+        /// for an empty furnace in spring that nobody needs.
+        /// </summary>
+        private static bool WarmthOnScreen(DataManager data)
+        {
+            return SeasonsManager.CurrentSeason == SeasonsManager.Season.Winter ||
+                   (data.HasWeatherVane && SeasonsManager.SEASON_NORMALISED_PROGRESS >= 0.9f);
+        }
+
+        private static bool? _furnaceEmpty;
+        private static bool _furnaceAnnounced;
+
+        /// <summary>
+        /// The empty-furnace state the HUD draws as frost over the warmth bar
+        /// (<c>WarmthBar.Update</c>): winter, no warmth ritual or lock, and the furnace at zero
+        /// fuel. Picture only, and the moment followers can start getting cold, so it is said.
+        /// Like the bars, only at the base, and a refill only to someone who heard it run out.
+        /// </summary>
+        private static void EvaluateFurnace(DataManager data, bool atBase)
+        {
+            bool empty;
+            var fuel = -1;
+            try
+            {
+                var brain = Interaction_DLCFurnace.Instance?.Structure?.Brain;
+                if (brain != null) fuel = brain.Data.Fuel;
+                empty = data.ShowCultWarmth && brain != null && fuel <= 0 &&
+                        SeasonsManager.CurrentSeason == SeasonsManager.Season.Winter &&
+                        !FollowerBrainStats.IsWarmthRitual && !FollowerBrainStats.LockedWarmth;
+            }
+            catch (Exception)
+            {
+                return;
+            }
+
+            if (_furnaceEmpty == null)
+            {
+                _furnaceEmpty = empty;
+                return;
+            }
+
+            if (empty == _furnaceEmpty.Value) return;
+            _furnaceEmpty = empty;
+
+            // Winter ending also clears the state; the fuel did not come back.
+            var refilled = !empty && fuel > 0;
+            if (!empty && (!refilled || !_furnaceAnnounced))
+            {
+                _furnaceAnnounced = false;
+                return;
+            }
+
+            var text = Localization.Strings.Get(empty ? "cult.furnace_empty" : "cult.furnace_refilled");
+            if (!atBase)
+            {
+                Plugin.Log.LogInfo($"[cult status] furnace empty={empty} suppressed=not-at-base");
+                return;
+            }
+
+            Plugin.Log.LogInfo($"[cult status] furnace empty={empty} fuel={fuel} spoken=\"{text}\"");
+            _furnaceAnnounced = empty;
+            Speaker.Say(text, empty ? SpeechPriority.Now : SpeechPriority.Queued);
         }
 
         /// <summary>
@@ -199,6 +274,8 @@ namespace CultAccess.Status
             }
 
             _baselined = false;
+            _furnaceEmpty = null;
+            _furnaceAnnounced = false;
             Plugin.Log.LogInfo($"[cult status] rebaseline reason={reason}");
         }
 

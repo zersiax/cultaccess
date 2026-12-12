@@ -132,6 +132,12 @@ namespace CultAccess.UI
             if (MenuIconDescriber.TryDescribe(selectable, out var achievementDescription))
                 return achievementDescription;
 
+            // Woolhaven's ranch menus: animals drawn as rigs with bars for hunger and
+            // adoration, and animal kinds drawn as icons with a count.
+            adapter = "ranch";
+            if (RanchMenuDescriber.TryDescribe(selectable, out var ranchDescription))
+                return ranchDescription;
+
             adapter = "store-ad";
             if (MenuIconDescriber.TryDescribeStoreAd(selectable, out var storeDescription))
                 return storeDescription;

@@ -36,6 +36,26 @@ particular is written from the game's code alone.
     and low when below.
   An escape is announced from the game's `NoCatch` call, because the state stays unchanged for
   2.3 seconds after it while the Lamb stamps. Logged as `[fishing]`.
+- **Woolhaven, from the game's code.** The DLC's content sits behind a long stretch of the
+  main game, so none of this has been heard; each part is written against 1.5.26.1060's code.
+  - **Animal command wheel.** Animals open the follower wheel through a second `Show` overload
+    that takes the animal's data, which the mod did not hook, so the wheel was silent. It now
+    opens with "Commands for <name>, level <n>." and any warnings, and reads each command and
+    whether it is available, the same as for followers.
+  - **Animal warnings.** Starving (hunger 25 or below), injured, feral and stinky are icons over
+    the animal. They are said after its prompt when you walk up, and in the wheel's heading.
+  - **Ranch menus.** The ranch overview, the select and sacrifice lists and the mating menu
+    read each animal as the game names it ("Old", "Baby"), its level, warnings, whether it is
+    over the ranch's capacity, hunger and adoration (bars on screen), age, harvest and meat
+    yields, favourite food once revealed, and position; an empty slot says so. The assign menu's
+    animal kinds read their name and how many you own, or that they are locked.
+  - **Seasons.** F3 adds the season, its day, winter severity, and, with the weather vane's
+    wheel, when the next blizzard is due, within the five days the wheel shows. "Winter has
+    begun" and "The blizzard has passed" are spoken; the game already says the rest in text.
+  - **The furnace running dry.** In winter the HUD frosts over the warmth bar when the furnace
+    is empty; the mod says so, and says when it has fuel again.
+  - **The Woolhaven map** gives each location's position, and names the completed locations
+    with a path drawn to it.
 - **DLC ownership in the log.** Each time the game asks Steam whether a DLC is owned, its
   answer is logged once as `[dlc] <name> owned=<true|false>`. The DLCs ship in the base
   install, so only the running game knows; Woolhaven is the game's "Major DLC" (app 3840050).
@@ -51,6 +71,13 @@ particular is written from the game's code alone.
 - **DLC list.** A pack you don't own says so and that pressing it opens its store page in the
   Steam overlay; it read only as "Pilgrim Edition, button". A pack you own is greyed out by the
   game and does not take focus; if it ever does, it reads "owned".
+- **Warmth.** In 1.5.26 the warmth bar is the furnace's fuel, and at zero in winter followers
+  can get cold and stop working (`FollowerBrain.CanGetCold`, `FollowerBrainStats.ShouldWork`).
+  The low warning now says so; it previously claimed nothing, from an older reading of the
+  code. Warmth is also read only when the game shows it, in winter or, with a weather vane, at
+  the end of spring. Before, after the first winter it was read all year, empty furnace and all.
+- **Follower wheel.** Its key hints name the bound confirm and back keys instead of always E
+  and F, and its text is in the catalogue.
 - **Detail level wording.** The diagnostic value reads "diagnostic, for bug reports", and the
   setting's description says to switch back to normal afterwards.
 - **Spoken text through the catalogue.** Control roles and states (on, off, button, slider,

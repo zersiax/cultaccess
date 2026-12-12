@@ -103,6 +103,15 @@ namespace CultAccess.UI
                 Forget(id);
                 return;
             }
+
+            // A ranch animal's label is its name and level. Starving, injured and feral are
+            // icons above it, so they are said after the label. The candidate interaction is
+            // used too, because the interactor commits to one only after the prompt shows.
+            var animal = (current ?? __instance.playerFarming?.interactor?.TempInteraction)
+                as Interaction_Ranchable;
+            var warnings = animal == null ? string.Empty : Status.AnimalStatus.Warnings(animal.Animal);
+            if (warnings.Length > 0)
+                prompt = Localization.Strings.Format("animal.prompt_with_warnings", prompt, warnings);
             // Use the semantic prompt in the key. A podium can reroll to a different item
             // while its rendered label remains the generic word "Equip".
             var sourceKey = $"{(current == null ? 0 : current.GetInstanceID())}:{prompt}";

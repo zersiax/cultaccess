@@ -1,6 +1,8 @@
 using System.Collections.Generic;
+using CultAccess.Localization;
 using CultAccess.Util;
 using Lamb.UI;
+using UnityEngine;
 using UnityEngine.UI;
 
 namespace CultAccess.UI
@@ -41,6 +43,7 @@ namespace CultAccess.UI
                 if (state != null) parts.Add(state);
 
                 AddPosition(parts, icon);
+                AddPaths(parts, icon);
             }
 
             if (SelectableDescriber.Verbosity == Verbosity.Diagnostic)
@@ -80,11 +83,11 @@ namespace CultAccess.UI
 
             switch (dungeon.CurrentState)
             {
-                case DungeonWorldMapIcon.IconState.Selectable: return "available";
-                case DungeonWorldMapIcon.IconState.Completed: return "completed";
-                case DungeonWorldMapIcon.IconState.Locked: return "locked";
-                case DungeonWorldMapIcon.IconState.Unrevealed: return "not yet revealed";
-                case DungeonWorldMapIcon.IconState.Preview: return "preview";
+                case DungeonWorldMapIcon.IconState.Selectable: return Strings.Get("map.available");
+                case DungeonWorldMapIcon.IconState.Completed: return Strings.Get("map.completed");
+                case DungeonWorldMapIcon.IconState.Locked: return Strings.Get("map.locked");
+                case DungeonWorldMapIcon.IconState.Unrevealed: return Strings.Get("map.unrevealed");
+                case DungeonWorldMapIcon.IconState.Preview: return Strings.Get("map.preview");
                 default: return null;
             }
         }
@@ -102,13 +105,49 @@ namespace CultAccess.UI
         /// </summary>
         private static void AddPosition(List<string> parts, WorldMapIcon icon)
         {
-            var menu = icon.GetComponentInParent<UIWorldMapMenuController>();
+            // The main world map, or Woolhaven's DLC map (UIDLCMapMenuController), whose
+            // locations are the same icon type.
+            Component menu = icon.GetComponentInParent<UIWorldMapMenuController>();
+            if (menu == null) menu = icon.GetComponentInParent<UIDLCMapMenuController>();
             var icons = menu == null ? null : menu.GetComponentsInChildren<WorldMapIcon>(false);
             if (icons == null) return;
 
             var index = System.Array.IndexOf(icons, icon);
             if (index >= 0)
-                parts.Add(ProgressionText.Position("location", index, icons.Length));
+                parts.Add(Strings.Format("map.position", index + 1, icons.Length));
+        }
+
+        /// <summary>
+        /// On the DLC map a line is drawn to a location from each location it requires, once
+        /// that one is completed (<c>DungeonWorldMapIcon</c>'s <c>RequiredNodes</c>, each an
+        /// index into the menu's <c>_locations</c>). Those lines are the routes; read from the
+        /// code, not yet heard.
+        /// </summary>
+        private static void AddPaths(List<string> parts, WorldMapIcon icon)
+        {
+            var dungeon = icon as DungeonWorldMapIcon;
+            var menu = dungeon == null ? null : dungeon.GetComponentInParent<UIDLCMapMenuController>();
+            if (menu == null || menu._locations == null || dungeon.RequiredNodes == null) return;
+
+            try
+            {
+                var from = new List<string>(dungeon.RequiredNodes.Count);
+                foreach (var required in dungeon.RequiredNodes)
+                {
+                    if (required.ID < 0 || required.ID >= menu._locations.Length) continue;
+                    if (!DataManager.Instance.DLCDungeonNodesCompleted.Contains(required.ID)) continue;
+
+                    var source = menu._locations[required.ID];
+                    if (source != null) from.Add(Name(source));
+                }
+
+                if (from.Count > 0)
+                    parts.Add(Strings.Format("map.paths_from", string.Join(", ", from.ToArray())));
+            }
+            catch (System.Exception e)
+            {
+                Plugin.Log.LogWarning($"[world map] could not read DLC map paths: {e.Message}");
+            }
         }
     }
 }

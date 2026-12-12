@@ -481,6 +481,7 @@ internal static class Program
 
         AssertLocalizationFiles();
         AssertCultStatus();
+        AssertSeasonText();
         AssertFollowerStatus();
 
         AudioTests.Run(Assert);
@@ -635,8 +636,10 @@ internal static class Program
             "Cleanliness low, 19 percent. Followers will start to fall ill.",
             "each bar names its own consequence");
         Assert(
-            CultStatusText.Crossing(CultBarKind.Warmth, 0.2f, low: true) == "Warmth low, 20 percent.",
-            "warmth claims no consequence, because its own simulation step does nothing");
+            CultStatusText.Crossing(CultBarKind.Warmth, 0.2f, low: true) ==
+            "Warmth low, 20 percent. Warmth is the furnace's fuel. If it runs out in winter, " +
+            "followers can get cold and stop working.",
+            "warmth names what an empty furnace does in winter");
         Assert(
             CultStatusText.Crossing(CultBarKind.Faith, 0.31f, low: false) ==
             "Faith back up, 31 percent.",
@@ -661,6 +664,49 @@ internal static class Program
     /// show loyalty for a mutated follower, or food and health for a dead one, and speaking
     /// them would be more than equal access rather than less.
     /// </summary>
+    private static void AssertSeasonText()
+    {
+        // Winter of days 6 to 10 (timestamp 10, five days); now is the start of day 7.
+        const float day = SeasonText.GameSecondsPerDay;
+        var now = 7 * day;
+
+        Assert(
+            Near(SeasonText.SecondsUntilBlizzard(false, 10, 5, now, 0.6f, 0.75f, 0.6f, 0.75f), 2f * day),
+            "a blizzard 60 percent into a five-day winter starting on day 6 begins on day 9");
+        Assert(
+            SeasonText.SecondsUntilBlizzard(false, 10, 5, now, 0.1f, 0.3f, -1f, -1f) == 0f,
+            "a blizzard window already open reads as under way");
+        Assert(
+            SeasonText.SecondsUntilBlizzard(false, 10, 5, now, 0.05f, 0.15f, -1f, -1f) == null,
+            "a blizzard that has ended is not forecast");
+        Assert(
+            SeasonText.SecondsUntilBlizzard(false, 10, 5, now, -1f, -1f, 0.5f, 0.4f) == null,
+            "cancelled blizzards and an end before the start are skipped");
+        Assert(
+            SeasonText.SecondsUntilBlizzard(true, 10, 5, now, 0.9f, 1f, -1f, -1f) == null,
+            "in spring the fractions belong to the next winter, and past five days the wheel " +
+            "shows nothing");
+        Assert(
+            Near(SeasonText.SecondsUntilBlizzard(true, 10, 5, 9 * day, 0.2f, 0.3f, -1f, -1f), 3f * day),
+            "in spring a blizzard 20 percent into the next winter is counted from spring's start");
+
+        Assert(SeasonText.Blizzard(false, 2f * day) == "Next blizzard in about 2 days.",
+            "days ahead are rounded and pluralised");
+        Assert(SeasonText.Blizzard(false, 0.4f * day) == "A blizzard is coming within a day.",
+            "under half a day is within a day");
+        Assert(SeasonText.Blizzard(true, null) == "A blizzard is raging.",
+            "a blizzard under way wins over the forecast");
+        Assert(SeasonText.Blizzard(false, null) == "No blizzard in the next 5 days.",
+            "an empty wheel says so");
+        Assert(SeasonText.Day("Winter", 3, 5, true, 2) == "Winter, day 3 of 5, severity 2.",
+            "winter carries its severity");
+        Assert(SeasonText.Day("Spring", 1, 5, false, 2) == "Spring, day 1 of 5.",
+            "spring has no severity");
+    }
+
+    private static bool Near(float? actual, float expected) =>
+        actual.HasValue && Math.Abs(actual.Value - expected) < 0.5f;
+
     private static void AssertFollowerStatus()
     {
         // Identity in a list. The species is what a sighted player picks a follower out by

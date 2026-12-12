@@ -84,9 +84,11 @@ namespace CultAccess.Status
     /// dissenter, starving, or ill. So the crossing is the event worth speaking, and the value
     /// alone is not: a bar sitting at 60 percent has no news in it.
     ///
-    /// Warmth is deliberately the exception. Its own `UpdateSimulation` is a no-op, so nothing
-    /// is claimed about what a low reading will do — saying "followers will freeze" would be
-    /// inventing a mechanic the code does not contain.
+    /// Warmth works differently. Its own `UpdateSimulation` is a no-op, but in 1.5.26 the bar
+    /// is the furnace's fuel (`WarmthBar.WarmthNormalized` is `Fuel / MaxFuel`), and at zero in
+    /// winter `FollowerBrain.CanGetCold` turns true and `FollowerBrainStats.ShouldWork` turns
+    /// false once a furnace is built. So its warning names that, which is a consequence at
+    /// zero rather than at the quarter mark.
     /// </summary>
     public static class CultStatusText
     {
@@ -167,7 +169,7 @@ namespace CultAccess.Status
 
         /// <summary>
         /// What the game does next if this bar stays low, taken from the matching
-        /// <c>UpdateSimulation</c>. Empty for warmth, whose simulation step does nothing.
+        /// <c>UpdateSimulation</c>; for warmth, what an empty furnace does in winter.
         /// </summary>
         private static string Consequence(CultBarKind kind)
         {
@@ -176,6 +178,7 @@ namespace CultAccess.Status
                 case CultBarKind.Faith: return Strings.Get("cult.consequence_faith");
                 case CultBarKind.Food: return Strings.Get("cult.consequence_food");
                 case CultBarKind.Cleanliness: return Strings.Get("cult.consequence_cleanliness");
+                case CultBarKind.Warmth: return Strings.Get("cult.consequence_warmth");
                 default: return string.Empty;
             }
         }

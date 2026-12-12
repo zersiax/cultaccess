@@ -582,6 +582,7 @@ namespace CultAccess
             Combat.CombatLifecycle.Initialize();
             Navigation.FollowerTargetRefresh.Initialize();
             Status.DayCycleAnnouncer.Initialize();
+            Status.SeasonAnnouncer.Initialize();
 
             _harmony = new Harmony(Guid);
 
@@ -1114,6 +1115,7 @@ namespace CultAccess
             Status.PlayerStateAnnouncer.Shutdown();
             Status.OnboardingTracker.Shutdown();
             Status.DayCycleAnnouncer.Shutdown();
+            Status.SeasonAnnouncer.Shutdown();
             Status.ChoreProgressTracker.Shutdown();
             Status.CultStatusAnnouncer.Shutdown();
             Status.FollowerAttentionAnnouncer.Shutdown();

@@ -918,6 +918,85 @@ namespace CultAccess.Localization
                 { "kitchen.ingredient", "{0} {1}, have {2}" },
                 { "kitchen.needs", "needs {0}" },
                 { "kitchen.position", "recipe {0} of {1}" },
+
+                // Ranch animals (Woolhaven). The game shows these states as icons over the animal.
+                { "animal.dead", "dead" },
+                { "animal.starving", "starving" },
+                { "animal.injured", "injured" },
+                { "animal.feral", "feral" },
+                { "animal.stinky", "stinky" },
+                { "animal.name_level", "{0}, level {1}" },
+                { "animal.bars", "hunger {0} percent, adoration {1} percent" },
+                { "animal.bars_age", "{0}, {1}" },
+                { "animal.age", "age {0}" },
+                { "animal.prompt_with_warnings", "{0}, {1}" },
+
+                // The follower and animal command wheel. {0} in the key lines is the confirm key.
+                { "wheel.follower_heading", "Assign work to {0}." },
+                { "wheel.follower_heading_unnamed", "Assign follower work." },
+                { "wheel.animal_heading", "Commands for {0}." },
+                { "wheel.controls", "Hold W, A, S, or D to select. Press {0} while continuing to hold the direction." },
+                { "wheel.back", "{0} goes back." },
+                { "wheel.required", "A choice is required." },
+                { "wheel.released", "No option selected. Keep a direction held while pressing {0}." },
+                {
+                    "wheel.no_selection",
+                    "No option selected. Hold W, A, S, or D, then press {0} while continuing to hold the direction."
+                },
+                {
+                    "wheel.help_follower",
+                    "Follower command wheel. Hold W, A, S, or D to hear and select an option. Press {0} while continuing to hold that direction. {1} repeats the current option. {2}"
+                },
+                {
+                    "wheel.help_animal",
+                    "Animal command wheel. Hold W, A, S, or D to hear and select an option. Press {0} while continuing to hold that direction. {1} repeats the current option. {2}"
+                },
+                { "wheel.help_required", "This choice cannot be cancelled." },
+                { "wheel.choices_one", "{0} choice" },
+                { "wheel.choices_many", "{0} choices" },
+                { "wheel.choices", "{0}." },
+                { "wheel.choices_named", "{0}: {1}." },
+
+                // Ranch menus (Woolhaven).
+                { "ranch.empty_slot", "Empty slot" },
+                { "ranch.over_capacity", "over capacity" },
+                { "ranch.yields", "harvest {0}, meat {1}" },
+                { "ranch.favourite_food", "favourite food {0}" },
+                { "ranch.assign_locked", "{0}, locked" },
+                { "ranch.assign_owned", "{0}, {1} owned" },
+                { "ranch.assign_none", "{0}, none owned" },
+                { "ranch.position", "{0} of {1}" },
+
+                // Warmth and the furnace (Woolhaven).
+                {
+                    "cult.consequence_warmth",
+                    "Warmth is the furnace's fuel. If it runs out in winter, followers can get cold and stop working."
+                },
+                { "cult.furnace_empty", "The furnace is out of fuel. Followers can get cold and stop working." },
+                { "cult.furnace_refilled", "The furnace has fuel again." },
+
+                // Seasons and blizzards (Woolhaven). {0} in the day lines is the season's name.
+                { "season.day", "{0}, day {1} of {2}." },
+                { "season.day_severity", "{0}, day {1} of {2}, severity {3}." },
+                { "season.clause", "{0} {1}" },
+                { "season.blizzard_now", "A blizzard is raging." },
+                { "season.blizzard_none", "No blizzard in the next {0} days." },
+                { "season.blizzard_due", "A blizzard is due now." },
+                { "season.blizzard_within_day", "A blizzard is coming within a day." },
+                { "season.blizzard_in_one", "Next blizzard in about {0} day." },
+                { "season.blizzard_in_many", "Next blizzard in about {0} days." },
+                { "season.winter_began", "{0} has begun." },
+                { "season.severity", "Severity {0}." },
+                { "season.blizzard_ended", "The blizzard has passed." },
+
+                // World map and the Woolhaven map.
+                { "map.available", "available" },
+                { "map.completed", "completed" },
+                { "map.locked", "locked" },
+                { "map.unrevealed", "not yet revealed" },
+                { "map.preview", "preview" },
+                { "map.position", "location {0} of {1}" },
+                { "map.paths_from", "path from {0}" },
             };
     }
 }

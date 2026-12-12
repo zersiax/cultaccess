@@ -11,6 +11,16 @@ What is this world coming to that we split these up. Anyway:
 * Once something bites, the tone means the needle is in the zone. High beeps mean it's too high, so let go. Low beeps mean too low, so hold.
 * The game's own Auto Fish (Settings, Accessibility) still works. With it on you just get the play-by-play.
 
+### Woolhaven
+
+None of this is tested yet. Woolhaven only opens up well into the game, so it's all written from the game's code. Logs very welcome.
+
+* Animals: walking up to one tells you if it's starving, injured, feral or stinky. Their command wheel talks now. It was completely silent before.
+* Ranch menus read each animal: name, level, hunger, adoration, age, what it gives you, and whether it's over the ranch's limit.
+* F3 tells you the season, the day, how bad winter is, and when the next blizzard hits. Winter starting and blizzards ending get announced.
+* You hear when the furnace runs dry, because that's when followers get cold and stop working. Warmth only gets read in winter now, same as on screen.
+* The Woolhaven map tells you where you are in the list and which finished places lead to each spot.
+
 ### Other mods
 
 * Other mods' settings now live in the F2 menu, under Other mods. Each mod gets its own page, split into the sections its author already uses. Toggles toggle, sliders slide, and anything I can't safely edit still tells you what it's set to.
