@@ -91,6 +91,11 @@ namespace CultAccess.UI
             if (KnucklebonesDescriber.TryDescribe(selectable, out var knucklebonesDescription))
                 return knucklebonesDescription;
 
+            // Flockade's pieces, board tiles, bag and piece collection: pictures on game buttons.
+            adapter = "flockade";
+            if (FlockadeDescriber.TryDescribe(selectable, out var flockadeDescription))
+                return flockadeDescription;
+
             adapter = "player-upgrades";
             if (PlayerUpgradesDescriber.TryDescribe(selectable, out var playerUpgradeDescription))
                 return playerUpgradeDescription;

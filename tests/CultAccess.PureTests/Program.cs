@@ -484,6 +484,7 @@ internal static class Program
         AssertSeasonText();
         AssertFollowerActions();
         AssertInterruptPolicy();
+        AssertFlockade();
         AssertFollowerStatus();
 
         AudioTests.Run(Assert);
@@ -776,6 +777,54 @@ internal static class Program
             "relationship changes name both followers");
         Assert(FollowerActionText.Relationship("Bob", "Ann", "Strangers") == string.Empty,
             "becoming strangers is not an event the game marks");
+    }
+
+    private static void AssertFlockade()
+    {
+        // The game's Fight: same kind ties, Shepherd loses to the rest, and otherwise
+        // Scribe beats Shield, Sword beats Scribe, Shield beats Sword.
+        var kinds = new[] { FlockadeKind.Shield, FlockadeKind.Scribe, FlockadeKind.Sword, FlockadeKind.Shepherd };
+        foreach (var a in kinds)
+        foreach (var b in kinds)
+        {
+            Assert(FlockadeText.Outcome(a, b) == -FlockadeText.Outcome(b, a),
+                $"a duel reads the same from both sides: {a} against {b}");
+        }
+
+        Assert(FlockadeText.Outcome(FlockadeKind.Scribe, FlockadeKind.Shield) == 1 &&
+               FlockadeText.Outcome(FlockadeKind.Sword, FlockadeKind.Scribe) == 1 &&
+               FlockadeText.Outcome(FlockadeKind.Shield, FlockadeKind.Sword) == 1,
+            "the three-way rule matches the game's");
+        Assert(FlockadeText.Outcome(FlockadeKind.Shepherd, FlockadeKind.Sword) == -1 &&
+               FlockadeText.Outcome(FlockadeKind.Shepherd, FlockadeKind.Shepherd) == 0,
+            "a Shepherd loses to every other kind and ties another Shepherd");
+        foreach (var kind in new[] { FlockadeKind.Shield, FlockadeKind.Scribe, FlockadeKind.Sword })
+        {
+            Assert(FlockadeText.Outcome(kind, FlockadeText.Beats(kind)) == 1 &&
+                   FlockadeText.Outcome(kind, FlockadeText.LosesTo(kind)) == -1,
+                $"the matchup said for {kind} agrees with the rule");
+        }
+
+        Assert(FlockadeText.Matchup(FlockadeKind.Shield) == "Beats Sword, loses to Scribe.",
+            "the matchup names both kinds");
+
+        // The small board: two rows, two columns a side; column 0 is the front line.
+        Assert(FlockadeText.Position(0, 2, 4) == "front top" &&
+               FlockadeText.Position(1, 2, 4) == "front bottom" &&
+               FlockadeText.Position(2, 2, 4) == "back top" &&
+               FlockadeText.Position(3, 2, 4) == "back bottom",
+            "tiles are named by line and row");
+        Assert(FlockadeText.Position(4, 3, 9) == "middle middle" &&
+               FlockadeText.Position(2, 1, 4) == "line 3",
+            "other grid shapes still get a position");
+
+        Assert(FlockadeText.Duel(2, "Sword", "Scribe", 1) == "Duel 2: your Sword beats their Scribe." &&
+               FlockadeText.Duel(2, "Sword", "Shield", -1) == "Duel 2: their Shield beats your Sword." &&
+               FlockadeText.Duel(3, "Sword", null, null) == "Duel 3: no fight.",
+            "duels are said from the player's side");
+        Assert(FlockadeText.Piece("Sword", "Sword") == "Sword" &&
+               FlockadeText.Piece("The Just", "Sword") == "The Just, Sword",
+            "a piece's kind is not repeated when its name already is the kind");
     }
 
     private static void AssertInterruptPolicy()

@@ -77,6 +77,27 @@ particular is written from the game's code alone.
     is empty; the mod says so, and says when it has fuel again.
   - **The Woolhaven map** gives each location's position, and names the completed locations
     with a path drawn to it.
+- **Flockade, Woolhaven's board game, from the game's code.** Not heard; the DLC's progress
+  gate stands in front of it as it does the rest. `UI/FlockadeText` (pure, tested) holds the
+  rule from `FlockadeVirtualGamePiece.Fight` (same kind ties, a Shepherd loses to the rest,
+  Scribe beats Shield, Sword beats Scribe, Shield beats Sword) and the board's geometry (tile
+  `index` is column `index / rows`, row `index % rows`, column 0 the front line on both sides,
+  duel number `index + 1`). `UI/FlockadeDescriber` answers focus on the game's own buttons: an
+  offered piece reads its name, kind, effect (the information panel's body, rebuilt from the
+  blessing or kind description with `{[KIND]}` filled in, or "cursed" when nullified), its
+  matchup, which the game draws only as a diagram, its lore and "choice 2 of 3"; a tile reads
+  its side, position and duel number, what stands on it and what it faces, and while a piece is
+  being placed, how that duel would go; the bag reads how many pieces are left; the piece
+  collection reads each piece or "locked". F8 reads the round, both scores, rounds won against
+  the number needed, every tile pair with its standing, the piece in hand and the bag.
+  `UI/FlockadeAnnouncer` says "Your turn" (`FlockadePlayerBase.OnBeforeTurn`), the other
+  side's placements with the standing they leave (`FlockadeGameBoardTile.Place`, attributed to
+  whoever holds a chosen piece, since one blessing plays onto the opposing board), each duel
+  with the game's own resolution, blessings included (`FlockadeGameBoard.AnimateFight`), the
+  round banners rebuilt from their terms and I2 parameters (`FlockadeAnnouncement.SetText`)
+  with rounds won appended to a result, and the match result with the winner's line and the
+  wool won or lost (`FlockadeEndGameAnnouncement.ShowGameResults`). Blessings firing at the
+  start of the duel phase are not narrated yet; each piece's effect is read on focus.
 - **DLC ownership in the log.** Each time the game asks Steam whether a DLC is owned, its
   answer is logged once as `[dlc] <name> owned=<true|false>`. The DLCs ship in the base
   install, so only the running game knows; Woolhaven is the game's "Major DLC" (app 3840050).

@@ -622,6 +622,18 @@ winter that is when followers get cold and stop working, and warmth is read only
 shows it. On the Woolhaven map you hear where you are in the list and which finished places lead
 to each spot.
 
+### Flockade
+
+Woolhaven's board game is pictures from end to end: the pieces you are offered, the board, and
+the diagram of which kind beats which. Each offered piece reads its name, kind, effect, what it
+beats and what it loses to (Scribe beats Shield, Sword beats Scribe, Shield beats Sword, and a
+Shepherd loses to all three), then its lore. Each tile reads its side and position ("your front
+top, duel 1"), what stands on it and what it faces; while you are placing a piece, it says
+whether that duel would be won, lost or tied. You hear when it is your turn, every piece the
+other side plays and how that leaves the duel, each duel as it is fought, the game's own round
+banners with rounds won so far, and the match result with the wool won or lost. **F8** reads the
+whole board, both scores, the piece in hand and how many are left in the bag.
+
 ## Inventory, quests, and progression
 
 The Inventory page names each icon-only resource, food, and item with its owned quantity,

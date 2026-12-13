@@ -170,8 +170,10 @@ WHAT IS UNCONFIRMED AND WORTH TRYING
       needs, that key gets cleared at startup. Tell me if a mod's page reads wrong.
 
   19. Woolhaven, if you own it and have got that far. Animals, the ranch menus, the
-      animal command wheel, seasons and blizzards on F3, the furnace running dry, and
-      the Woolhaven map. All written from the game's code; nobody has heard any of it.
+      animal command wheel, seasons and blizzards on F3, the furnace running dry, the
+      Woolhaven map, and Flockade, the board game: pieces, tiles, the other side's
+      moves, duels and the score on F8. All written from the game's code; nobody has
+      heard any of it.
 
   20. Quitting the game should only take a few seconds now. If it still takes ages,
       send LogOutput.log plus Player.log from

@@ -32,6 +32,8 @@ None of this is tested yet. Woolhaven only opens up well into the game, so it's 
 * F3 tells you the season, the day, how bad winter is, and when the next blizzard hits. Winter starting and blizzards ending get announced.
 * You hear when the furnace runs dry, because that's when followers get cold and stop working. Warmth only gets read in winter now, same as on screen.
 * The Woolhaven map tells you where you are in the list and which finished places lead to each spot.
+* Flockade, the board game, talks. Each piece you're offered says what it is, what it does and what it beats, since the game only shows that as a picture. Tiles say where they are, what's on them, what they're up against, and whether the piece you're placing would win there.
+* You hear your turn, every move the other side makes, each duel as it plays out, who took the round, and what you won or lost on the bet. F8 reads the whole board and the score.
 
 ### Other mods
 

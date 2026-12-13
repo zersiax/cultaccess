@@ -215,6 +215,13 @@ namespace CultAccess.UI
                 return;
             }
 
+            // The Flockade board, scores and the piece in hand.
+            if (FlockadeDescriber.TryDescribeBoard(menu, out var flockade))
+            {
+                Speaker.Say(flockade);
+                return;
+            }
+
             // The refinery queue: a row of icons and a counter.
             if (RefineryDescriber.TryDescribePanel(menu, out var refinery))
             {
