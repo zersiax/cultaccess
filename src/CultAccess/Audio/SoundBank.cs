@@ -81,8 +81,22 @@ namespace CultAccess.Audio
 
         internal static void Shutdown()
         {
-            foreach (var sound in Loaded.Values)
-                sound.release();
+            // FMOD frees every sound when its system is released, and on quit the game's
+            // RuntimeManager does that before this plugin is destroyed. Releasing a sound after
+            // that touches freed memory: it crashed the game on quit, and the crash handler's
+            // dump is what made quitting take most of a minute (Unity's crash report,
+            // 2026-12-13: FMOD::Sound::release called from here). IsInitialized only reads;
+            // RuntimeManager.CoreSystem would start FMOD up again to answer.
+            if (RuntimeManager.IsInitialized)
+            {
+                foreach (var sound in Loaded.Values)
+                    sound.release();
+            }
+            else if (Loaded.Count > 0)
+            {
+                Plugin.Log.LogInfo(
+                    $"[sound bank] FMOD already shut down; its {Loaded.Count} mod sounds went with it");
+            }
 
             Loaded.Clear();
             Failed.Clear();
