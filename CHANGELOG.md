@@ -21,20 +21,25 @@ particular is written from the game's code alone.
 
 ### Added
 
-- **Follower actions.** What nearby followers visibly do, where the game shows it only as an
-  animation: vomiting, pooping on the ground, stuck in poop, wrecking a building, jeering,
-  plotting, sneaking around, praying suspiciously, trying to break out of the stocks, on fire,
-  running away, chasing another follower, existential dread, a tantrum, floating with sin,
-  passed out drunk; and reactions with what they react to ("Bob reacts to a body, laughing"),
-  which give away traits. Relationship changes are said too ("Bob and Ann are now lovers").
-  Work, sleep, meals, leisure and rituals are left out. Hooked at `Follower.SetBodyAnimation`,
-  the one path every follower body animation takes, with the follower's task for context.
-  Settings: on or off, and a range (10 metres by default, 2 to 40). A crowd doing the same
-  thing is one line, the same follower and action wait a minute, any follower waits 8 seconds
-  after being described, and nothing is said in the 3 seconds after a scene loads. Not yet
-  heard. The log records each animation and task pair once, with whether the animation
-  carries a sound of its own, read from the follower rig (`[follower sounds]`): the game
-  attaches follower sounds in the prefab, so the code cannot say which animations are silent.
+- **Follower actions.** What nearby followers visibly do, for immersion first: leisure and
+  play (reading, sunbathing, aerobics, meditating, the flute, poetry, dancing, knucklebones,
+  fishing, snow angels and snowballs), conversations with the other follower's name ("Bob is
+  arguing with Ann"), meals and drinks and how they went, sleep, prayer, drunkenness, and
+  trouble (vomiting, pooping on the ground, stuck in poop, wrecking a building, jeering,
+  sneaking around, on fire, zombies, tantrums). Reactions are said with what they react to
+  where the task says ("Bob reacts to a body, laughing"), and plainly otherwise. Animations
+  with a sound of their own are included on purpose: hearing the words with the sound teaches
+  what it means. Relationship changes are said from the game's event ("Bob and Ann are now
+  lovers"). Work, chores, walking, sermon worship and the player's own interactions are left
+  out. Each follower's body animation (Spine track 1) is read five times a second, because
+  three different paths start them and a hook saw one; this also describes a follower already
+  busy when they come into range. Settings: on or off, and a range (10 metres by default, 2 to
+  40). A crowd doing the same thing is one line, a chat is one line for both followers, the
+  same follower and action wait a minute, any follower waits 6 seconds, lines are at least 1.5
+  seconds apart and dropped after waiting 8, and nothing is said in the 3 seconds after a scene
+  loads. The log records each animation and task pair once, with whether the animation carries
+  a sound of its own, read from the follower rig (`[follower sounds]`): the game attaches
+  follower sounds in the prefab, so the code cannot say which animations are silent.
 - **Fishing.** Every phase is spoken, since the game says none of them in words: the start,
   with the number of fish in the water and the keys; line in; a fish coming; nothing near the
   hook after 2.5 seconds; the fish losing interest; fish on; slipping, when the catch meter falls below a quarter; caught,

@@ -732,12 +732,36 @@ internal static class Program
             "a crowd's reaction is counted");
         Assert(Say("Reactions/react-spooked", "FollowerTask_ReactGhost") == "Bob reacts to a ghost, scared.",
             "the ghost task is told apart by class, though it reports itself as ReactGrave");
-        Assert(Say("Reactions/react-laugh", "FollowerTask_StealBed") == null,
-            "a reaction with nothing to react to is not said");
+        Assert(Say("Reactions/react-laugh", "FollowerTask_StealBed") == "Bob is laughing.",
+            "a reaction with nothing to react to is still said, for what the sound means");
+        Assert(Say("Reactions/react-loved2", "FollowerTask_ManualControl") == "Bob is feeling loved." &&
+               Say("Reactions/react-love2", "FollowerTask_ManualControl") == "Bob is lovestruck.",
+            "react-loved sits above react-love, which it starts with");
+        Assert(Say("Activities/activity-sunbathing", "FollowerTask_FakeLeisure") == "Bob is sunbathing.",
+            "leisure is said, for immersion");
+        Assert(Say("knucklebones/lose-game-mad-loop", "FollowerTask_Knucklebones") ==
+               "Bob is losing at knucklebones, and furious about it.",
+            "a furious loss is matched before a plain one");
+        Assert(Say("Fishing/fishing-catch-big", "FollowerTask_Fisherman") == "Bob is landing a big fish." &&
+               Say("Fishing/fishing-catch-small", "FollowerTask_Fisherman") == "Bob is landing a fish.",
+            "a big catch is matched before any catch");
+        Assert(Say("Drunk/drunk-react-laugh", "FollowerTask_Drunk") == "Bob is laughing." &&
+               Say("Drunk/drunk-react-nice1", "FollowerTask_Drunk") == null,
+            "a drunk laugh is a reaction; other drunk chat faces are quiet");
+        Assert(Say("Worship/worship-happy", "FollowerTask_AttendTeaching") == null &&
+               Say("Conversations/greet-nice", "FollowerTask_Chat") == null &&
+               Say("Gifts/gift-small-1", "FollowerTask_ManualControl") == null,
+            "sermon worship, chat greetings and gifts stay quiet");
+
+        var chat = FollowerActionText.Match("Conversations/talk-mean2", "FollowerTask_Chat");
+        Assert(chat != null && chat.Value.Partner &&
+               FollowerActionText.Line(chat.Value, "FollowerTask_Chat", "Bob", 1, "Ann") ==
+               "Bob is arguing with Ann.",
+            "a conversation names the other follower");
 
         Assert(Say("Insane/run-insane", "FollowerTask_Aflame") == "Bob is on fire.",
             "a task-bound entry matches under its task");
-        Assert(Say("Insane/be-weird", "FollowerTask_Idle") == null,
+        Assert(Say("Insane/idle-insane", "FollowerTask_Idle") == null,
             "and not outside it");
         Assert(Say("Scared/scared-scream", "FollowerTask_RunAwayFromLamb") == "Bob is running away from you.",
             "the task can sharpen an animation");

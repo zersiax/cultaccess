@@ -8,10 +8,12 @@ What is this world coming to that we split these up. Anyway:
 
 Not tested yet, so tell me if it gets chatty.
 
-* Followers near you get described when they do something you'd only see: throwing up, pooping on the ground, stuck in poop, wrecking a building, sneaking around, plotting, on fire, and so on.
+* Followers near you get described as they do stuff: reading, sunbathing, dancing, playing knucklebones, chatting ("Bob is arguing with Ann"), eating, praying, snoring, and getting into trouble like throwing up or wrecking a building.
+* Walk up to someone who's already busy and you hear what they're up to.
 * You also hear how they react to stuff, like "Bob reacts to a body, laughing." That's how you spot their traits.
+* Lots of these make a sound in the game, so you'll learn what the sounds mean as you go.
 * New friends, lovers and enemies get announced.
-* Work, sleep, meals and rituals are left out, because that would never stop.
+* Work and chores are left out, because that would never stop.
 * F2, Speech: turn it off, or change how close a follower has to be. Default is 10 metres.
 
 ### Fishing
