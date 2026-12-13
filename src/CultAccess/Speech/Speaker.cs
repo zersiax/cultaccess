@@ -48,8 +48,8 @@ namespace CultAccess.Speech
         private static string _lastText = string.Empty;
         private static float _lastTime = float.NegativeInfinity;
 
-        /// <summary>Whether the most recent utterance was superseding, and so may be cut off.</summary>
-        private static bool _lastWasSuperseding;
+        /// <summary>Which utterances may cut off the screen reader; see <see cref="InterruptPolicy"/>.</summary>
+        private static readonly InterruptPolicy Interrupts = new InterruptPolicy();
 
         /// <summary>Repeated identical text inside this window is dropped.</summary>
         public static float DuplicateWindowSeconds = 0.35f;
@@ -134,15 +134,15 @@ namespace CultAccess.Speech
                 return;
             }
 
-            LogSpoken("spoken", clean, priority);
-
-            // Superseding interrupts only when the thing it would cut off is another of its
+            // Superseding interrupts only when everything it would cut off is another of its
             // own kind. The provider's cancel is all-or-nothing, so the alternative — cancel
             // always — would let a direction destroy a queued announcement, and never
             // cancelling would let rapid turns pile a backlog the player cannot skip past.
-            var interrupt = priority == SpeechPriority.Now ||
-                            (priority == SpeechPriority.Superseding && _lastWasSuperseding);
-            _lastWasSuperseding = priority == SpeechPriority.Superseding;
+            var kind = priority == SpeechPriority.Now
+                ? SpeechKind.Now
+                : priority == SpeechPriority.Superseding ? SpeechKind.Superseding : SpeechKind.Queued;
+            var interrupt = Interrupts.Decide(kind, clean.Length, now, out var held);
+            LogSpoken(held ? "spoken-behind-queued" : "spoken", clean, priority);
 
             _lastText = clean;
             _lastTime = now;

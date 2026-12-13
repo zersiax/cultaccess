@@ -22,6 +22,7 @@
     <Compile Include="..\..\src\CultAccess\Status\CultStatusText.cs" Link="CultStatusText.cs" />
     <Compile Include="..\..\src\CultAccess\Status\SeasonText.cs" Link="SeasonText.cs" />
     <Compile Include="..\..\src\CultAccess\Status\FollowerActionText.cs" Link="FollowerActionText.cs" />
+    <Compile Include="..\..\src\CultAccess\Speech\InterruptPolicy.cs" Link="InterruptPolicy.cs" />
     <Compile Include="..\..\src\CultAccess\Status\FollowerStatusText.cs" Link="FollowerStatusText.cs" />
     <Compile Include="..\..\src\CultAccess\Combat\ThreatPrediction.cs" Link="ThreatPrediction.cs" />
     <Compile Include="..\..\src\CultAccess\UI\ProgressionText.cs" Link="ProgressionText.cs" />

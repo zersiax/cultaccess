@@ -585,6 +585,7 @@ namespace CultAccess
             Status.DayCycleAnnouncer.Initialize();
             Status.SeasonAnnouncer.Initialize();
             Status.FollowerActionAnnouncer.Initialize();
+            Diagnostics.ShutdownTiming.Initialize();
 
             _harmony = new Harmony(Guid);
 
@@ -1112,6 +1113,7 @@ namespace CultAccess
 
         private void OnDestroy()
         {
+            Diagnostics.ShutdownTiming.Mark("begin");
             UI.TwitchAnnouncer.Shutdown();
             UI.TarotAnnouncer.Shutdown();
             UI.RadialMenuAnnouncer.Shutdown();
@@ -1137,8 +1139,11 @@ namespace CultAccess
             Audio.Beacon.Shutdown();
             Audio.Soundscape.Reset();
             Combat.CombatAssist.Shutdown();
+            Diagnostics.ShutdownTiming.Mark("subsystems");
             _harmony?.UnpatchSelf();
+            Diagnostics.ShutdownTiming.Mark("unpatch");
             Speaker.Shutdown();
+            Diagnostics.ShutdownTiming.Mark("speech");
         }
     }
 }

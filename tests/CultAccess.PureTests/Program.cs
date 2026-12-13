@@ -483,6 +483,7 @@ internal static class Program
         AssertCultStatus();
         AssertSeasonText();
         AssertFollowerActions();
+        AssertInterruptPolicy();
         AssertFollowerStatus();
 
         AudioTests.Run(Assert);
@@ -751,6 +752,33 @@ internal static class Program
             "relationship changes name both followers");
         Assert(FollowerActionText.Relationship("Bob", "Ann", "Strangers") == string.Empty,
             "becoming strangers is not an event the game marks");
+    }
+
+    private static void AssertInterruptPolicy()
+    {
+        // The session of 2026-12-13, in order: a route line, a follower line queued behind
+        // it, then two directions a fraction of a second apart.
+        var policy = new CultAccess.Speech.InterruptPolicy();
+        Assert(policy.Decide(CultAccess.Speech.SpeechKind.Now, 38, 0f, out _), "Now always interrupts");
+        Assert(!policy.Decide(CultAccess.Speech.SpeechKind.Queued, 32, 0.1f, out _), "Queued never does");
+        Assert(!policy.Decide(CultAccess.Speech.SpeechKind.Superseding, 50, 0.3f, out var held1) && !held1,
+            "the first direction after a queued line queues");
+        Assert(!policy.Decide(CultAccess.Speech.SpeechKind.Superseding, 50, 0.6f, out var held2) && held2,
+            "the second may not cancel while the queued line is still due to be spoken");
+
+        // Long after, directions replace each other again.
+        Assert(policy.Decide(CultAccess.Speech.SpeechKind.Superseding, 50, 30f, out var held3) && !held3,
+            "once the queued line has had its time, a direction replaces the last one");
+        Assert(policy.Decide(CultAccess.Speech.SpeechKind.Superseding, 50, 30.2f, out _),
+            "and keeps doing so");
+
+        // A Now cancels everything anyway, so nothing queued before it is left to protect.
+        var fresh = new CultAccess.Speech.InterruptPolicy();
+        fresh.Decide(CultAccess.Speech.SpeechKind.Queued, 200, 0f, out _);
+        fresh.Decide(CultAccess.Speech.SpeechKind.Now, 10, 0.1f, out _);
+        fresh.Decide(CultAccess.Speech.SpeechKind.Superseding, 10, 0.2f, out _);
+        Assert(fresh.Decide(CultAccess.Speech.SpeechKind.Superseding, 10, 0.3f, out _),
+            "a queued line already cut off by Now does not hold directions back");
     }
 
     private static bool Near(float? actual, float expected) =>

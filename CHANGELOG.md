@@ -104,6 +104,19 @@ particular is written from the game's code alone.
   - the inventory's fallback for unbound page keys says "page left" and "page right".
   The other 14 catalogues do not have these keys yet, so they read in English there, as before.
 
+### Fixed
+
+- **Queued speech lost behind walking directions.** A direction may cancel the one before it,
+  and the screen reader's cancel drops everything waiting too. It was allowed whenever the
+  previous line was a direction, so a queued line followed by two quick directions was lost:
+  heard on 2026-12-13, when "gabber is pooping on the ground" queued behind a route line and the
+  second direction took it. A direction now cancels only once every queued line has had time
+  to be spoken, estimated from its length at about 240 words a minute; until then it queues.
+  The log marks those as `spoken-behind-queued`.
+- **Shutdown timing in the log.** The game took minutes to close and the log, which has no
+  clock, ended inside this mod's shutdown. The quit, each shutdown step and any scene load are
+  now logged with the time of day and the time since the quit began (`[shutdown]`, `[clock]`).
+
 ## [0.3.1] — 2026-12-12
 
 0.3.0 was never published. This is it after its first launch on the updated game: the gaps
