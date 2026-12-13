@@ -59,6 +59,7 @@ None of this is tested yet. Woolhaven only opens up well into the game, so it's 
 
 ### Fixes from your logs
 
+* The game crashed every time you quit, which is why quitting took so long. The mod tried to clean up its sounds after the game had already thrown them away. Fixed.
 * If autowalk gave two directions in a row, they could wipe out something else the mod had lined up to say. That's how the first follower action got lost. Fixed.
 * The tutorial kept telling you to indoctrinate your new follower long after you had. It only says that now while somebody is actually waiting.
 * Settings that pick from a list read their value once instead of three times. Sliders read the number the game shows, instead of a made-up percentage next to it.

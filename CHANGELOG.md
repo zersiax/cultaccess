@@ -113,6 +113,14 @@ particular is written from the game's code alone.
 
 ### Fixed
 
+- **The game crashed on quit.** `SoundBank.Shutdown` released the mod's FMOD sounds from the
+  plugin's `OnDestroy`, which runs after the game's `RuntimeManager` has already released the
+  FMOD system and every sound with it; releasing them again touched freed memory. Unity's crash
+  report showed `FMOD::Sound::release` called from `SoundBank.Shutdown` on two quits
+  (2026-12-13), and the crash handler writing its dump is what made quitting take most of a
+  minute. The release now happens only while FMOD is still running
+  (`RuntimeManager.IsInitialized`, which reads without starting FMOD again). The code dates from
+  the first release; whether it crashed depends on teardown order.
 - **Queued speech lost behind walking directions.** A direction may cancel the one before it,
   and the screen reader's cancel drops everything waiting too. It was allowed whenever the
   previous line was a direction, so a queued line followed by two quick directions was lost:
