@@ -23,9 +23,14 @@ namespace CultAccess.Status
     ///
     /// Noise is held down by: a range the player sets; one line for a crowd doing the same
     /// thing (a ritual sets many off at once); a minute before the same follower and action
-    /// again, and a few seconds after any line about a follower; one line every second and a
-    /// half at most, dropping lines that have waited too long; and nothing in the first
-    /// seconds after a scene loads, when every follower resumes what they were doing.
+    /// again; one line every second and a half at most, dropping lines that have waited too
+    /// long; and nothing in the first seconds after a scene loads, when every follower resumes
+    /// what they were doing.
+    ///
+    /// There is deliberately no quiet period per follower. One existed, and it dropped the
+    /// reaction that follows an action: "gabber is pooping on the ground", then nothing for
+    /// gabber's embarrassment, heard 2026-12-13. That follow-up is the follower's state of mind
+    /// (an embarrassed follower and a laughing one have different traits), so it is said.
     ///
     /// Relationship changes are said from <c>FollowerTask_Chat.OnChangeRelationship</c>,
     /// because the bubble the game shows for them is only an icon.
@@ -39,7 +44,6 @@ namespace CultAccess.Status
         private const float SampleSeconds = 0.2f;
         private const float GroupSeconds = 1f;
         private const float RepeatSeconds = 60f;
-        private const float FollowerQuietSeconds = 6f;
         private const float GapSeconds = 1.5f;
         private const float StaleSeconds = 8f;
         private const float SettleSeconds = 3f;
@@ -69,7 +73,6 @@ namespace CultAccess.Status
         private static readonly Dictionary<string, Pending> Waiting = new Dictionary<string, Pending>();
         private static readonly Dictionary<int, Watched> Bodies = new Dictionary<int, Watched>();
         private static readonly Dictionary<string, float> LastAction = new Dictionary<string, float>();
-        private static readonly Dictionary<int, float> LastFollower = new Dictionary<int, float>();
         private static readonly HashSet<string> Seen = new HashSet<string>();
         private static readonly List<string> Stale = new List<string>();
         private static float _nextSample;
@@ -109,7 +112,6 @@ namespace CultAccess.Status
             Waiting.Clear();
             Bodies.Clear();
             LastAction.Clear();
-            LastFollower.Clear();
         }
 
         internal static void Tick()
@@ -196,14 +198,7 @@ namespace CultAccess.Status
                 return;
             }
 
-            if (LastFollower.TryGetValue(id, out var last) && now - last < FollowerQuietSeconds)
-            {
-                Plugin.Log.LogInfo($"[follower action] {detail} suppressed=just-described");
-                return;
-            }
-
             LastAction[actionKey] = now;
-            LastFollower[id] = now;
 
             var partner = action.Value.Partner ? Partner(brain, action.Value.Key, now) : null;
             var groupKey = partner == null
@@ -241,7 +236,6 @@ namespace CultAccess.Status
                 if (other == null) return null;
 
                 LastAction[$"{otherId}|{key}"] = now;
-                LastFollower[otherId] = now;
                 return RichText.Clean(other.Name);
             }
             catch (Exception)

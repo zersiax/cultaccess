@@ -10,7 +10,7 @@ Not tested yet, so tell me if it gets chatty.
 
 * Followers near you get described as they do stuff: reading, sunbathing, dancing, playing knucklebones, chatting ("Bob is arguing with Ann"), eating, praying, snoring, and getting into trouble like throwing up or wrecking a building.
 * Walk up to someone who's already busy and you hear what they're up to.
-* You also hear how they react to stuff, like "Bob reacts to a body, laughing." That's how you spot their traits.
+* You also hear how they react to stuff, like "Bob reacts to a body, laughing." That's how you spot their traits. That includes how they feel right after doing something, like being embarrassed after pooping in the open.
 * Lots of these make a sound in the game, so you'll learn what the sounds mean as you go.
 * New friends, lovers and enemies get announced.
 * Work and chores are left out, because that would never stop.

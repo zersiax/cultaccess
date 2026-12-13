@@ -35,9 +35,11 @@ particular is written from the game's code alone.
   three different paths start them and a hook saw one; this also describes a follower already
   busy when they come into range. Settings: on or off, and a range (10 metres by default, 2 to
   40). A crowd doing the same thing is one line, a chat is one line for both followers, the
-  same follower and action wait a minute, any follower waits 6 seconds, lines are at least 1.5
-  seconds apart and dropped after waiting 8, and nothing is said in the 3 seconds after a scene
-  loads. The log records each animation and task pair once, with whether the animation carries
+  same follower and action wait a minute, lines are at least 1.5 seconds apart and dropped
+  after waiting 8, and nothing is said in the 3 seconds after a scene loads. A reaction right
+  after an action is kept ("gabber is pooping on the ground", then "gabber reacts to their own
+  poop, embarrassed"): it is the follower's state of mind, and an earlier per-follower quiet
+  period dropped it. The log records each animation and task pair once, with whether the animation carries
   a sound of its own, read from the follower rig (`[follower sounds]`): the game attaches
   follower sounds in the prefab, so the code cannot say which animations are silent.
 - **Fishing.** Every phase is spoken, since the game says none of them in words: the start,
