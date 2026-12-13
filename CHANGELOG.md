@@ -149,6 +149,10 @@ particular is written from the game's code alone.
   second direction took it. A direction now cancels only once every queued line has had time
   to be spoken, estimated from its length at about 240 words a minute; until then it queues.
   The log marks those as `spoken-behind-queued`.
+- **Backslashes inside the release zip.** `Compress-Archive` in Windows PowerShell 5.1 names
+  zip entries `installer\install.ps1`; the zip format requires `/`. Every zip since 0.1.0 had
+  them. Windows unpacks them anyway, but other tools may not, a mod manager among them.
+  `scripts/package.ps1` now writes the entries itself with `/`.
 - **Shutdown timing in the log.** The game took minutes to close and the log, which has no
   clock, ended inside this mod's shutdown. The quit, each shutdown step and any scene load are
   now logged with the time of day and the time since the quit began (`[shutdown]`, `[clock]`).

@@ -110,7 +110,22 @@ Copy-Item (Join-Path $root 'packaging\TESTING.txt') -Destination $stage -Force
 
 $zip = Join-Path $root "dist\CultAccess-tester-$Version.zip"
 if (Test-Path $zip) { Remove-Item $zip -Force }
-Compress-Archive -Path (Join-Path $stage '*') -DestinationPath $zip -CompressionLevel Optimal
+# Not Compress-Archive: in Windows PowerShell 5.1 it names entries with backslashes, which the
+# zip format does not allow. Windows' own unzip copes; other tools, a mod manager among them,
+# may make files named "plugins\CultAccess\CultAccess.dll" instead of folders.
+Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
+$stageRoot = (Resolve-Path $stage).Path.TrimEnd('\') + '\'
+$archive = [System.IO.Compression.ZipFile]::Open($zip, [System.IO.Compression.ZipArchiveMode]::Create)
+try {
+    Get-ChildItem $stage -Recurse -File | Sort-Object FullName | ForEach-Object {
+        $entry = $_.FullName.Substring($stageRoot.Length).Replace('\', '/')
+        [void][System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile(
+            $archive, $_.FullName, $entry, [System.IO.Compression.CompressionLevel]::Optimal)
+    }
+}
+finally {
+    $archive.Dispose()
+}
 Remove-Item $stage -Recurse -Force
 
 $size = [math]::Round((Get-Item $zip).Length / 1KB)
