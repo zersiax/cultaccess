@@ -4,6 +4,12 @@ What is this world coming to that we split these up. Anyway:
 
 ## 0.3.2
 
+### Screen readers
+
+* The mod talks through Prism now. NVDA, JAWS, ZoomText and most other screen readers should work straight out of the box, nothing to download. If you used Tolk to get JAWS working, you don't need it anymore.
+* Braille goes through Prism as well, for screen readers that take it.
+* SuperNova isn't supported by Prism, so with it you get a Windows voice instead.
+
 ### What your followers are up to
 
 Not tested yet, so tell me if it gets chatty.

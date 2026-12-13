@@ -14,8 +14,8 @@ WHAT YOU NEED
   - BepInEx, which is NOT in this package and which you download once. See below.
   - A screen reader. NVDA is what the mod targets and supports best.
 
-The NVDA bridge library is included, so you do not need to hunt for it separately.
-Tolk is supported if you already have it, but is not included.
+The screen reader bridge, Prism, is included, so there is nothing to hunt for
+separately. It works with NVDA, JAWS, ZoomText and most other Windows screen readers.
 
 
 IF YOUR ANTIVIRUS BLOCKS THE BEPINEX DOWNLOAD
@@ -117,7 +117,10 @@ CHECKING IT WORKED
 
 Within a few seconds of the game starting you should hear:
 
-    "Cult Access loaded, using NVDA controller client."
+    "Cult Access loaded, using NVDA through Prism."
+
+With another screen reader you hear its name instead of NVDA. With no screen reader
+running, a Windows voice says it, naming SAPI or OneCore.
 
 If you hear nothing at all, see TESTING.txt.
 

@@ -10,9 +10,10 @@
     and BepInEx is LGPL 2.1 with its own distribution. install.ps1 installs it from a zip the
     tester downloads, or from one already present on the machine.
 
-    Included and deliberate: nvdaControllerClient64.dll with its LGPL 2.1 licence text. NVDA
-    is the target screen reader and requiring a separate hunt for a DLL would be a barrier for
-    exactly the audience this mod serves. Recorded in THIRD_PARTY_NOTICES.md.
+    Included and deliberate: prism.dll (Prism 0.18.4, MPL 2.0) with LICENSE-PRISM.txt. It
+    reaches every supported screen reader itself, so players never hunt for a bridge DLL, which
+    would be a barrier for exactly the audience this mod serves. Recorded in
+    THIRD_PARTY_NOTICES.md.
 #>
 [CmdletBinding()]
 param(
@@ -56,18 +57,26 @@ New-Item -ItemType Directory -Path (Join-Path $pluginDir 'sounds') -Force | Out-
 
 Copy-Item $dll -Destination $pluginDir -Force
 
-# Not in the repository: it is third-party LGPL 2.1 binary and rides in the release assets
-# instead, so a fresh clone will not have it. Say so plainly rather than failing on a missing
-# path, because the file is deliberately absent and that is not obvious from the error.
-$nvda = Join-Path $root 'lib\x64\nvdaControllerClient64.dll'
-if (-not (Test-Path $nvda)) {
-    Write-Host "Missing $nvda."
-    Write-Host 'It is deliberately not committed. Take it from a previous release asset or'
-    Write-Host 'from the Tolk distribution and place it at lib\x64\. See THIRD_PARTY_NOTICES.md.'
+# Not in the repository: it is a third-party binary and rides in the release assets instead,
+# so a fresh clone will not have it. Say so plainly rather than failing on a missing path,
+# because the file is deliberately absent and that is not obvious from the error. The hash
+# pins the exact upstream build that LICENSE-PRISM.txt describes.
+$prism = Join-Path $root 'lib\x64\prism.dll'
+$prismHash = 'ADBE41D4C01435B3093C57B72C3E337394348D7C40EC4D22B98D9E29CC149697'
+if (-not (Test-Path $prism)) {
+    Write-Host "Missing $prism."
+    Write-Host 'It is deliberately not committed. Download prism-windows-x64.zip from the v0.18.4'
+    Write-Host 'release at https://github.com/ethindp/prism/releases and copy its'
+    Write-Host 'dynamic\release\bin\prism.dll to lib\x64\. See THIRD_PARTY_NOTICES.md.'
     exit 1
 }
-Copy-Item $nvda -Destination $pluginDir -Force
-Copy-Item (Join-Path $root 'lib\LICENSE-NVDA.txt') -Destination $pluginDir -Force
+if ((Get-FileHash $prism -Algorithm SHA256).Hash -ne $prismHash) {
+    Write-Host "$prism is not the Prism 0.18.4 release build that LICENSE-PRISM.txt describes."
+    Write-Host 'Replace it with that build, or update the hash and the licence file together.'
+    exit 1
+}
+Copy-Item $prism -Destination $pluginDir -Force
+Copy-Item (Join-Path $root 'lib\LICENSE-PRISM.txt') -Destination $pluginDir -Force
 Copy-Item (Join-Path $root 'lang\*.txt') -Destination (Join-Path $pluginDir 'lang') -Force
 
 # The sound folder ships with its instructions and no audio: every cue is generated in code,
@@ -75,16 +84,16 @@ Copy-Item (Join-Path $root 'lang\*.txt') -Destination (Join-Path $pluginDir 'lan
 Copy-Item (Join-Path $root 'sounds\*.txt') -Destination (Join-Path $pluginDir 'sounds') -Force
 
 # LICENSE and THIRD_PARTY_NOTICES.md are not optional: the notice is the licence
-# obligation that travels with the bundled NVDA client. Both are tracked, so this should
+# obligation that travels with the bundled Prism library. Both are tracked, so this should
 # never fire — but the old Test-Path guard silently skipped whatever was missing, which
-# meant any working copy lacking the notice could build a zip that shipped an LGPL binary
+# meant any working copy lacking the notice could build a zip that shipped a licensed binary
 # without it and say nothing. A licence obligation should fail loudly, not quietly.
 foreach ($doc in @('LICENSE', 'THIRD_PARTY_NOTICES.md')) {
     $path = Join-Path $root $doc
     if (-not (Test-Path $path)) {
         Write-Host "Missing $doc, which must ship with the package."
         Write-Host 'It is not tracked in the repository. Carry it over from a working copy'
-        Write-Host 'before packaging; the NVDA client cannot be redistributed without it.'
+        Write-Host 'before packaging; Prism cannot be redistributed without it.'
         exit 1
     }
     Copy-Item $path -Destination $stage -Force

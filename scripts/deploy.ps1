@@ -59,6 +59,12 @@ foreach ($native in @('x64\*.dll', '*.txt')) {
     if (Test-Path $source) { Copy-Item $source -Destination $target -Force }
 }
 
+# Replaced by Prism in 0.3.2; the installer removes them too, so a deployed game matches.
+foreach ($retired in @('nvdaControllerClient64.dll', 'LICENSE-NVDA.txt')) {
+    $path = Join-Path $target $retired
+    if (Test-Path $path) { Remove-Item $path -Force }
+}
+
 # The editable string catalogue. A user may add their own lang\<code>.txt beside the
 # shipped files, so copy in without clearing the folder.
 $langSource = Join-Path $root 'lang'

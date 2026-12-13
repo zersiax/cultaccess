@@ -10,10 +10,10 @@ obj/
 # than tracked, so the repository never carries a stale zip claiming to be current.
 dist/
 
-# The NVDA controller client. Deliberately shipped to players and deliberately not
-# committed: it is LGPL 2.1 third-party binary, so it rides in the release assets
-# where its licence text travels with it. See THIRD_PARTY_NOTICES.md.
-# scripts\package.ps1 says where to put it if a fresh clone does not have it.
+# prism.dll, the screen-reader bridge. Deliberately shipped to players and deliberately
+# not committed: it is a third-party binary, so it rides in the release assets where its
+# licence text (lib/LICENSE-PRISM.txt, tracked) travels with it. See THIRD_PARTY_NOTICES.md.
+# scripts\package.ps1 says where to get it if a fresh clone does not have it.
 lib/x64/
 
 # Scratch

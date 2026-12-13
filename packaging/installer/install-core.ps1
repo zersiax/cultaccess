@@ -313,6 +313,14 @@ function Install-CultAccess {
     Copy-Item (Join-Path $source '*.txt') -Destination $target -Force
     Copy-Item (Join-Path $source 'lang\*.txt') -Destination (Join-Path $target 'lang') -Force
 
+    # Shipped up to 0.3.1 and replaced by Prism in 0.3.2. Left behind they do nothing, but a
+    # screen-reader library nobody loads misleads anyone checking what is installed. A
+    # Tolk.dll the player dropped in themselves is theirs, and stays.
+    foreach ($retired in @('nvdaControllerClient64.dll', 'LICENSE-NVDA.txt')) {
+        $path = Join-Path $target $retired
+        if (Test-Path $path) { Remove-Item $path -Force -ErrorAction SilentlyContinue }
+    }
+
     $expected = (Get-FileHash (Join-Path $source 'CultAccess.dll') -Algorithm SHA256).Hash
     $actual = (Get-FileHash (Join-Path $target 'CultAccess.dll') -Algorithm SHA256).Hash
     if ($expected -ne $actual) {

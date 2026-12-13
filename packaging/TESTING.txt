@@ -179,6 +179,11 @@ WHAT IS UNCONFIRMED AND WORTH TRYING
       send LogOutput.log plus Player.log from
       %USERPROFILE%\AppData\LocalLow\Massive Monster\Cult Of The Lamb
 
+  21. Your screen reader. Speech now goes through Prism instead of NVDA's own
+      library. The first thing you hear should name your screen reader: "using NVDA
+      through Prism", or JAWS, or whichever you use. Using something other than NVDA,
+      or a braille display? Tell me whether speech and braille both work.
+
 WHAT TO INCLUDE IN A REPORT
 ---------------------------
 

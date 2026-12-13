@@ -67,14 +67,14 @@ namespace CultAccess.Speech
 
         /// <summary>
         /// Probe providers in order of quality and keep the first that works.
-        /// <paramref name="nativeDir"/> is where Tolk.dll / nvdaControllerClient64.dll live.
+        /// <paramref name="nativeDir"/> is where prism.dll lives. Prism itself falls back to a
+        /// Windows voice when no screen reader runs; SAPI here covers prism.dll not loading.
         /// </summary>
         public static void Initialize(string nativeDir)
         {
             var candidates = new ISpeechProvider[]
             {
-                new TolkProvider(),
-                new NvdaProvider(),
+                new PrismProvider(),
                 new SapiProvider(),
             };
 

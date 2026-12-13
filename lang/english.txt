@@ -151,7 +151,7 @@ config.verbosity.detail = How much is said about each menu item. Low says the la
 config.verbosity_low = low
 config.verbosity_normal = normal
 config.verbosity_diagnostic = diagnostic, for bug reports
-# Said when the game starts. {0} is the speech output, such as NVDA controller client.
+# Said when the game starts. {0} is the speech output, such as NVDA through Prism.
 startup.loaded = Cult Access loaded, using {0}.
 # Said after that when the detail level is diagnostic. {0} is the settings menu key.
 startup.diagnostic_verbosity = Detail level is on diagnostic, so every menu item ends with the game's internal name. To play normally, set it back to normal under {0}, Speech.

@@ -13,10 +13,12 @@ building tutorial. See the roadmap below for the remaining gaps.
 ## Requirements
 
 - Cult of the Lamb, Steam, Windows x64
-- A screen reader. NVDA works out of the box (the mod ships NV Access's controller
-  client). JAWS / ZoomText / SuperNova work if you drop a 64-bit `Tolk.dll` and its
-  adapters into `BepInEx/plugins/CultAccess/`.
-- Windows SAPI is used as a last-resort fallback so the mod never goes completely silent.
+- A screen reader. The mod ships [Prism](https://github.com/ethindp/prism), which talks to
+  NVDA, JAWS, ZoomText, ZDSR, SenseReader, PC-Talker, System Access and others itself, so
+  there is nothing extra to download. Narrator and SuperNova are not reached directly; with
+  those, a Windows voice reads instead.
+- With no screen reader running, a Windows voice reads, so the mod never goes completely
+  silent.
 
 ## Install (from source)
 
@@ -678,9 +680,10 @@ Useful config settings:
 - `Speech / AnnounceMenuContext` — say the menu name when entering a new screen.
 - `Speech / AnnouncePlayerStateChanges` — announce health and fervour changes. On by default.
 - `Speech / Braille` — mirror announcements to a refreshable braille display. On by default.
-  Braille is a separate channel from speech, not a side effect of it: NVDA needs
-  `nvdaController_brailleMessage`, and Tolk needs `Tolk_Braille`. Harmless with no display
-  attached. Press F9 to hear whether the active backend exposes braille at all.
+  Braille is a separate channel from speech, not a side effect of it: each line goes to
+  Prism's braille call, which NVDA, JAWS and most other screen readers take. JAWS shows only
+  the first 238 characters of a line. Harmless with no display attached. Press F9 to hear
+  whether the active screen reader takes braille at all.
 
 ## How it hooks the game
 
@@ -821,7 +824,8 @@ We skip that update until then; the method body is only LOD quality selection.
 
 ## Roadmap
 
-- [x] BepInEx plugin, speech provider stack (NVDA / Tolk / SAPI), markup cleanup, hotkeys
+- [x] BepInEx plugin, speech provider stack (Prism, SAPI if Prism will not load), markup
+      cleanup, hotkeys
 - [x] Menu focus announcements with roles, states and positions
 - [x] Verified in-game: NVDA speech audible, menu navigation reads correctly
 - [x] Braille output alongside speech
@@ -855,9 +859,10 @@ We skip that update until then; the method body is only LOD quality selection.
 
 ## Licensing / third-party
 
-`lib/x64/nvdaControllerClient64.dll` is NV Access's NVDA controller client, obtained from
-the [Tolk](https://github.com/dkager/tolk) distribution. Its licence is included as
-`lib/LICENSE-NVDA.txt`.
+`lib/x64/prism.dll` is [Prism](https://github.com/ethindp/prism) 0.18.4, by Ethin Probst
+and contributors, under the Mozilla Public License 2.0. It is not committed; the package
+script says where to get it and checks it is the exact release build. Its notice and
+licences are in `lib/LICENSE-PRISM.txt`, and `THIRD_PARTY_NOTICES.md` records why it ships.
 
 `decomp/` (git-ignored) holds a decompilation of the installed game's assemblies, used
 as reference only. It is not redistributable and must never be committed.

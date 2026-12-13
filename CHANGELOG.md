@@ -107,6 +107,21 @@ particular is written from the game's code alone.
 
 ### Changed
 
+- **Speech goes through Prism.** `Speech/PrismProvider` replaces `TolkProvider` and
+  `NvdaProvider`. It calls Prism's C API (cdecl, UTF-8, `prism_init(NULL)`, then
+  `prism_registry_create_best`, which takes the running screen reader and falls back to a
+  OneCore or SAPI voice), drives speech and braille separately so the braille setting still
+  applies, and logs each distinct failure once. The package ships `prism.dll` 0.18.4, the
+  official 64-bit release build, pinned by SHA-256 in `scripts/package.ps1`, with Prism's
+  `NOTICE` and licences combined in `LICENSE-PRISM.txt`. It needs nothing but Windows, and
+  reaches NVDA over NVDA's RPC interface itself, so `nvdaControllerClient64.dll` and
+  `LICENSE-NVDA.txt` are no longer shipped; the installer and `deploy.ps1` remove them from
+  an existing install. Players of JAWS, ZoomText, ZDSR and the others no longer have to
+  supply Tolk. Narrator and SuperNova have no backend under best selection and get a Windows
+  voice; SuperNova was reachable before, but only through a Tolk the player supplied. `SapiProvider` stays as the fallback for `prism.dll` failing to
+  load. `NativeLoader` no longer calls `SetDllDirectory`, which only Tolk's adapter loading
+  needed and which changed the DLL search order for the whole game. The startup line now
+  names the backend: "using NVDA through Prism". Not heard yet.
 - **Store banner.** The main menu's store banner rotates ads every ten seconds by cross-fading
   two message slots, and both were read: "New Store Items!, DLC Coming Soon!, Store, button". It
   now reads only the current ad, its button text, and that it opens the web browser.
