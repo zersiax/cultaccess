@@ -149,6 +149,34 @@ WHAT IS UNCONFIRMED AND WORTH TRYING
 
   13. Beeping pickups should now also show up in the pathfinder. If not, send me the log so I can fix :)
 
+  14. What your followers are up to. Hang around your followers for a while and you
+      should hear what they're doing: reading, sunbathing, dancing, chatting, eating,
+      praying, throwing up, and how they react to things. Too chatty? Something
+      obviously going on that it doesn't mention? Press F7 for that one. F2, Speech
+      has the on/off switch and how close a follower has to be.
+
+  15. Fishing. Every step should be spoken, with a tone for the cast and another for
+      reeling in. Written from the game's code alone; nobody has fished with it yet.
+
+  16. The newer minigames. Rebuilding a bed, building a snowman, putting out fires and
+      the drum circle all have cues now, and knucklebones reads its columns. None of
+      them has been played with the mod yet.
+
+  17. The Refinery. It should read what things cost against what you have, and what's
+      queued or refining. Never opened with the mod.
+
+  18. Other mods. If you run other mods, their settings should be in F2 under Other
+      mods, and you can rebind their keys there. If one of them used a key this mod
+      needs, that key gets cleared at startup. Tell me if a mod's page reads wrong.
+
+  19. Woolhaven, if you own it and have got that far. Animals, the ranch menus, the
+      animal command wheel, seasons and blizzards on F3, the furnace running dry, and
+      the Woolhaven map. All written from the game's code; nobody has heard any of it.
+
+  20. Quitting the game should only take a few seconds now. If it still takes ages,
+      send LogOutput.log plus Player.log from
+      %USERPROFILE%\AppData\LocalLow\Massive Monster\Cult Of The Lamb
+
 WHAT TO INCLUDE IN A REPORT
 ---------------------------
 
@@ -174,7 +202,3 @@ KNOWN ROUGH EDGES
     sound has been switched back OFF - and the game's positional sounds then go
     to speakers that do not exist while music keeps playing.
   - Auto Cook and the Tailor minigame have never been tested by anyone.
-  - Fishing has no audio cues at all yet. Casting is the same shape as cooking
-    and will be cued; reeling is a marker you have to hold inside a moving
-    section, which is a different problem and is being designed rather than
-    bolted on. Reported and scoped, not forgotten.

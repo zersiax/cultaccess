@@ -49,7 +49,8 @@ from the game directory.
 
 - **F1** — speak the mod's key assignments, one section per press
 - **F2** — open or close the mod's own settings menu, including Learn sounds
-- **F3** — speak the cult's faith, food, cleanliness and warmth, and the follower count
+- **F3** — speak the cult's faith, food, cleanliness and warmth, and the follower count; with
+  Woolhaven, also the season and the next blizzard
 - **F4** — describe one follower in full: the selected target, or the nearest one
 - **F7** — stamp a numbered marker into the log at this instant
 - **F8** — read the open panel's body text (tutorial explanations, popup prose)
@@ -388,6 +389,15 @@ file shows up in the menu.
 that would hand you a pause in a dungeon that a sighted player does not get. The Lamb still
 responds to W A S D throughout. Open the menu when you are safe.
 
+### Other mods
+
+If other BepInEx mods are installed, their settings appear under **Other mods**, one page per
+mod, split into the sections its author already uses. Changes go through the mod's own settings,
+so it reacts as if they were made in its own menu. Their keys can be rebound there too: Enter,
+then the key you want; Escape cancels, Delete unbinds. If another mod has taken a key this mod
+uses, that mod's key is cleared at startup, never moved to another key, and you can bind it
+again here. A switch turns that off.
+
 ### Learn sounds
 
 A section of the settings menu that plays each cue and says what it means. Moving onto a row
@@ -472,6 +482,25 @@ Cooking failures identify undercooked/burned output, and Tailor failures report 
 rounded-down half-material refund. The automatic settings are in Settings, Accessibility and
 remain an informed, player-controlled choice.
 
+### Fishing and the other minigames
+
+Fishing is spoken from start to finish, since the game says none of it in words: how many fish
+are in the water, the line going in, a fish approaching or losing interest, the bite, and the
+catch or the escape. While you hold to charge the cast, a steady tone means that letting go now
+drops the hook near a fish. Once something bites, the tone means the needle is in the zone; high
+beeps mean too high, so let go, and low beeps mean too low, so hold. The game's own Auto Fish,
+in Settings, Accessibility, still works, and with it on you get the play-by-play alone.
+
+Rebuilding a bed, building a snowman, putting out fires and the drum circle use the same idea
+as cooking. A snowman's tone marks a perfect drop on top of the last snowball, because a crooked
+stack falls two snowballs later. Putting out fires reads the whole button sequence at the start
+and chirps as the cursor reaches each point. In the drum circle every note chirps as it becomes
+hittable, panned and pitched for its drum, so it works on mono output too.
+
+Knucklebones reads each column's dice and score, and what dropping the die in your hand there
+would do: your new score, and which of the opponent's dice it would destroy. F8 reads both
+boards. The Refinery reads each cost against what you hold, and what is queued or refining.
+
 ## Player status and tarot cards
 
 Health changes use the same red, spirit, blue, black, fire, and ice heart pools rendered by
@@ -526,7 +555,8 @@ no text in it — so the sound already reached the player and its meaning did no
 names the follower and what they want. One who has crossed the base to find you is running a
 task that records *why*, which the bubble itself does not show: hungry, homeless, ill, ready to
 level up, holding a finished quest. Ambient chatter — two followers gossiping, one admiring the
-Crown — stays silent, because it changes no decision. Each follower repeats at most once every
+Crown — stays silent here, because it changes no decision; what followers are visibly doing is
+its own channel, below. Each follower repeats at most once every
 45 seconds, and only inside the scan radius.
 
 **F4** describes a single follower in full: loyalty, food and health, what is wrong with them,
@@ -554,12 +584,43 @@ numbers were unreachable rather than merely unlabelled. The Cult tab of the play
 its name, all four bars, population and homes; its notification history is left to focus, whose
 rows are individually reachable already.
 
+### What followers are doing
+
+Most of a follower's life is animation with nothing written anywhere: reading, sunbathing,
+dancing, arguing with a neighbour, throwing up, sneaking around the base. The mod says what
+nearby followers are doing as it starts ("Bob is arguing with Ann", "4 followers are dancing"),
+and how they react to things, with what they are reacting to when the game says ("Bob reacts to
+a body, laughing"). This is for immersion first: it is the life of the cult a sighted player
+watches without trying. Many of these animations make a sound, and they are said anyway, because
+hearing the words with the sound is how the sound gets learned. Work and chores are left out;
+they never stop. A follower walking into range, or you walking up to one, hears what they are
+already doing. New friends, lovers and enemies are announced too.
+
+The range (10 metres by default) and an on/off switch are in **F2**, under Speech. A crowd doing
+the same thing is one line, the same follower doing the same thing waits a minute, and lines
+are spaced out so they never pile up; a reaction right after a follower's own action is always
+kept, because it is that follower's state of mind.
+
+### Reading a follower's mind
+
 Reading a follower's mind opens the follower summary screen, so the two are one thing. Its
 thought rows are already text; what was missing is that the follower's own traits and the
 cult's are two grids of identical tiles under headings a screen reader never reaches, and that
 each thought's faith value exists only as one of four arrow sprites. Cult traits now say so,
 and the arrow is named as an arrow rather than as the number behind it, which the card does not
 show to anyone.
+
+## Woolhaven
+
+Woolhaven's content sits behind a long stretch of the main game, so this part is written from
+the game's code and has not yet been heard. Walking up to an animal says whether it is starving,
+injured, feral or stinky, and its command wheel reads. The ranch menus read each animal's name,
+level, hunger, adoration, age, what it gives you, and whether it is over the ranch's limit.
+**F3** adds the season, the day, how severe winter is and when the next blizzard hits; winter
+starting and blizzards ending are announced. The furnace running dry is announced, because in
+winter that is when followers get cold and stop working, and warmth is read only when the game
+shows it. On the Woolhaven map you hear where you are in the list and which finished places lead
+to each spot.
 
 ## Inventory, quests, and progression
 
