@@ -228,11 +228,13 @@ namespace CultAccess
 
                 "Settings. " +
                 $"{Key(Plugin.KeyConfigMenu)} opens the mod's own settings menu and closes it again. " +
-                "Up and down move, left and right change a value, Enter opens a section or " +
-                "runs an action, and Backspace goes back. It covers speech, every sound " +
+                "Up and down move and left and right change a value, on the arrow keys, W A S D, " +
+                "the D-pad or the left stick. Enter or A opens a section or runs an action, and " +
+                "Backspace or B goes back. It covers speech, every sound " +
                 "individually, wayfinding, and a Learn sounds section that plays each cue and " +
-                "says what it means. The game is not paused while it is open, so open it when " +
-                "you are safe. Everything in it is also in the config file.",
+                "says what it means. The game is not paused while it is open, but the Lamb " +
+                "can't move, so open it when you are safe. Everything in it is also in the " +
+                "config file.",
 
                 "Diagnostics. " +
                 $"{Key(Plugin.KeyDiagnostics)} reports the speech backend and whether braille is active. " +

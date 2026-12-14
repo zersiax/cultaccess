@@ -90,6 +90,9 @@ namespace CultAccess.Input
             {
                 if (pair.Value == PadElement.None) continue;
                 if (!pad.GetButtonDownById(ElementId(pair.Value))) continue;
+                if (UI.ConfigMenu.IsOpen &&
+                    (IsWorldCommand(pair.Key) || UI.ConfigMenu.UsesPadElement(pair.Value)))
+                    continue;
 
                 Plugin.Log.LogInfo(
                     $"[controller layer] command={pair.Key} element={pair.Value}");
@@ -110,6 +113,55 @@ namespace CultAccess.Input
             value = _pad.GetAxisById(
                 ElementId(horizontal ? PadElement.LeftStickX : PadElement.LeftStickY));
             return true;
+        }
+
+        /// <summary>
+        /// Whether an element went down this frame, held layer or not. For the settings menu,
+        /// which takes the pad while it is open; the game sees none of it then (see
+        /// <see cref="Patches.ControllerLayerInput"/>), so nothing fires twice.
+        /// </summary>
+        internal static bool PadDown(PadElement element) =>
+            Readable(element) && _pad.GetButtonDownById(ElementId(element));
+
+        /// <summary>
+        /// Whether an element is held, or was let go this frame. The game acts on some
+        /// releases, so a press the menu took is only finished once this is false.
+        /// </summary>
+        internal static bool PadHeldOrReleasing(PadElement element) =>
+            Readable(element) &&
+            (_pad.GetButtonById(ElementId(element)) || _pad.GetButtonUpById(ElementId(element)));
+
+        /// <summary>The left stick's axis, or 0 with no pad or with the layer turned off.</summary>
+        internal static float StickAxis(bool horizontal) =>
+            Enabled && TryReadStick(horizontal, out var value) ? value : 0f;
+
+        private static bool Readable(PadElement element) =>
+            Enabled && element != PadElement.None && _pad != null && _pad.isConnected;
+
+        /// <summary>
+        /// Commands about the world around you. The keyboard's equivalents are off while the
+        /// settings menu is open, and these follow them, or the layer's D-pad would step world
+        /// targets underneath a menu the player is trying to move through.
+        /// </summary>
+        private static bool IsWorldCommand(ModCommand command)
+        {
+            switch (command)
+            {
+                case ModCommand.NextTarget:
+                case ModCommand.PreviousTarget:
+                case ModCommand.NextCategory:
+                case ModCommand.PreviousCategory:
+                case ModCommand.ToggleGuidance:
+                case ModCommand.AnnounceGuidance:
+                case ModCommand.Autowalk:
+                case ModCommand.Rescan:
+                case ModCommand.EnemyRoster:
+                case ModCommand.CycleBeacon:
+                case ModCommand.CycleBeaconBack:
+                    return true;
+                default:
+                    return false;
+            }
         }
 
         private static void Dispatch(ModCommand command)
@@ -150,7 +202,7 @@ namespace CultAccess.Input
                     Combat.EnemyRadar.CycleBeaconTarget(-1);
                     break;
                 case ModCommand.WhereAmI:
-                    Status.PlayerStateAnnouncer.AnnounceCurrent();
+                    if (!UI.ConfigMenu.AnnounceCurrent()) Status.PlayerStateAnnouncer.AnnounceCurrent();
                     break;
                 case ModCommand.RepeatLast:
                     Speaker.RepeatHistory();
@@ -159,7 +211,7 @@ namespace CultAccess.Input
                     Speaker.Silence();
                     break;
                 case ModCommand.Help:
-                    Help.SpeakNext();
+                    if (!UI.ConfigMenu.AnnounceHelp()) Help.SpeakNext();
                     break;
                 case ModCommand.SettingsMenu:
                     UI.ConfigMenu.Toggle();

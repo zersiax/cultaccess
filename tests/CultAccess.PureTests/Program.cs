@@ -489,6 +489,7 @@ internal static class Program
 
         AudioTests.Run(Assert);
         ConfigMenuTests.Run(Assert);
+        StickStepperTests.Run(Assert);
         TrackerWindowTests.Run(Assert);
 
         Console.WriteLine("CultAccess pure tests passed.");

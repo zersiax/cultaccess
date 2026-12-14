@@ -38,5 +38,6 @@
     <Compile Include="..\..\src\CultAccess\UI\TrackerWindowMath.cs" Link="TrackerWindowMath.cs" />
     <Compile Include="..\..\src\CultAccess\UI\ConfigMenuModel.cs" Link="ConfigMenuModel.cs" />
     <Compile Include="..\..\src\CultAccess\UI\ConfigMenuText.cs" Link="ConfigMenuText.cs" />
+    <Compile Include="..\..\src\CultAccess\UI\StickStepper.cs" Link="StickStepper.cs" />
   </ItemGroup>
 </Project>

@@ -12,6 +12,31 @@ on, each release states its own.
 
 ---
 
+## [Unreleased]
+
+### Changed
+
+- **The settings menu takes W A S D and the controller.** Asked for by Florian: until now it
+  answered only to the arrow keys, Enter and Backspace, the keys the game leaves unbound, so
+  that walking could stay on W A S D while it was open. It now also takes W A S D, the D-pad
+  and the left stick for moving and changing values, A to open or run a row, and B to go back
+  or close from the top; B also cancels a key capture. The pad needs no trigger held: while the
+  menu is open it simply has the pad. Every one of those inputs also moves or acts in the game,
+  so while the menu is open `ControllerLayerInput` gives the game no buttons and zeroed axes,
+  keyboard included: the Lamb stands still, and the game keeps running. A B press that closes
+  the menu stays hidden from the game until it is released, because the dodge roll fires on
+  B's release (`GetDodgeRollButtonDown` is `GetButtonUp`). The stick steps once per push, with
+  a gap between push (0.6) and release (0.3) so a resting stick cannot step on its own
+  (`StickStepper`, unit-tested); like the arrows, nothing auto-repeats. Not yet heard. Assumed
+  rather than checked: the stick's Y axis reads positive pushed up, the same assumption the
+  layer's walking pass-through already makes. The spoken controls line, the F1 help and the
+  README say so; the 14 translated controls lines still name only the arrow keys.
+- **The controller layer leaves the world alone while the settings menu is open.** Its target,
+  filter, guidance, autowalk, rescan, enemy and beacon commands were still live with the menu
+  open, so holding the trigger and pressing the D-pad stepped world targets under the menu.
+  They now follow the keyboard, whose equivalents were already off there; Back and Y read the
+  menu's help and the focused row, as F1 and F12 do.
+
 ## [0.3.2] — 2026-12-14
 
 0.3.1 was not published either. This adds fishing, two menu fixes and the first large pass of

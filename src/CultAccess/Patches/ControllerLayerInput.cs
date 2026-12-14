@@ -4,7 +4,8 @@ using HarmonyLib;
 namespace CultAccess.Patches
 {
     /// <summary>
-    /// Hides the pad from the game while the accessibility layer is held.
+    /// Hides the pad from the game while the accessibility layer is held, and all input while
+    /// the mod's settings menu is open.
     ///
     /// Without this every press in the layer fires twice — once as a mod command and once as
     /// whatever the game has on that element, which on this pad is always something: A is
@@ -19,6 +20,10 @@ namespace CultAccess.Patches
     /// Movement is deliberately left alone. The layer takes the buttons, not the character:
     /// the axis patch strips out the D-pad's contribution, which the layer has claimed, and
     /// hands back the analogue stick unchanged so you can still walk while using it.
+    ///
+    /// The settings menu is different: it takes W A S D, the D-pad, the stick, A and B, every
+    /// one of which also moves or acts in the game, so while it is open the game gets nothing
+    /// at all, keyboard included, and the Lamb stands still. The game itself keeps running.
     /// </summary>
     [HarmonyPatch]
     internal static class ControllerLayerInput
@@ -39,7 +44,7 @@ namespace CultAccess.Patches
             new[] { typeof(int), typeof(PlayerFarming) })]
         private static void SuppressButtonDown(ref bool __result)
         {
-            if (ControllerLayer.Held) __result = false;
+            if (ControllerLayer.Held || UI.ConfigMenu.BlocksGameInput) __result = false;
         }
 
         [HarmonyPostfix]
@@ -47,7 +52,7 @@ namespace CultAccess.Patches
             new[] { typeof(int), typeof(PlayerFarming) })]
         private static void SuppressButtonHeld(ref bool __result)
         {
-            if (ControllerLayer.Held) __result = false;
+            if (ControllerLayer.Held || UI.ConfigMenu.BlocksGameInput) __result = false;
         }
 
         /// <summary>
@@ -61,7 +66,7 @@ namespace CultAccess.Patches
             new[] { typeof(int), typeof(PlayerFarming) })]
         private static void SuppressButtonUp(ref bool __result)
         {
-            if (ControllerLayer.Held) __result = false;
+            if (ControllerLayer.Held || UI.ConfigMenu.BlocksGameInput) __result = false;
         }
 
         /// <summary>
@@ -78,6 +83,12 @@ namespace CultAccess.Patches
             new[] { typeof(int), typeof(PlayerFarming) })]
         private static void StickOnlyAxis(int axis, ref float __result)
         {
+            if (UI.ConfigMenu.BlocksGameInput)
+            {
+                __result = 0f;
+                return;
+            }
+
             if (!ControllerLayer.Held) return;
 
             if ((axis == GameplayHorizontal || axis == UiHorizontal) &&

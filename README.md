@@ -288,15 +288,16 @@ Twitch Settings is in the pause menu. Connect opens your browser to log in. The 
 
 ## The settings menu
 
-**F2** opens the mod's settings, and closes them again. They're all spoken, and nothing is drawn on screen.
+**F2** opens the mod's settings, and closes them again. On a controller it's left trigger and **Start**. They're all spoken, and nothing is drawn on screen.
 
 - **Up** and **Down** move.
 - **Left** and **Right** change a value.
-- **Enter** opens a section, or does something, like playing a sound.
-- **Backspace** goes back, and closes the menu from the top.
+- That's the arrow keys, **W A S D**, the D-pad or the left stick, whichever you like.
+- **Enter**, or **A** on a controller, opens a section, or does something, like playing a sound.
+- **Backspace**, or **B**, goes back, and closes the menu from the top.
 - **Home** and **End** jump to the first and last item.
 
-**The game keeps running while the settings are open.** Pausing would give you a break in the middle of a dungeon that nobody else gets. Open them somewhere safe.
+**The game keeps running while the settings are open, but the Lamb can't move.** Pausing would give you a break in the middle of a dungeon that nobody else gets. Open them somewhere safe.
 
 What's in there:
 

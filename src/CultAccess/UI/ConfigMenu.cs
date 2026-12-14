@@ -1,4 +1,5 @@
 using CultAccess.Audio;
+using CultAccess.Input;
 using CultAccess.Localization;
 using CultAccess.Speech;
 using UnityEngine;
@@ -20,9 +21,12 @@ namespace CultAccess.UI
     /// that the menu is something you open when you are safe, and the opening announcement
     /// says so.
     ///
-    /// Arrow keys, Enter and Backspace are all in the safe pool derived from the game's own
-    /// Rewired dump, so none of them can reach gameplay. Movement stays on W A S D throughout,
-    /// which is also why the menu does not use those.
+    /// It answers to the arrow keys, W A S D, the D-pad and the left stick, with Enter or A to
+    /// open and Backspace or B to go back. Until December 2026 it took only the arrows, Enter
+    /// and Backspace, the keys the game leaves unbound, so that walking stayed on W A S D;
+    /// Florian asked for W A S D and the pad, the way the game's own menus work. Those all
+    /// move or act in the game too, so while the menu is open the game is given no input at
+    /// all (<see cref="Patches.ControllerLayerInput"/>) and the Lamb stands still.
     /// </summary>
     internal static class ConfigMenu
     {
@@ -45,8 +49,40 @@ namespace CultAccess.UI
         /// </summary>
         private static ConfigItem _capturing;
 
+        private static readonly StickStepper StickVertical = new StickStepper();
+        private static readonly StickStepper StickHorizontal = new StickStepper();
+
+        /// <summary>
+        /// A pad button that closed the menu and is still down. Its release would otherwise
+        /// reach the game, and the game acts on some releases: B's is the dodge roll.
+        /// </summary>
+        private static PadElement _swallowPad = PadElement.None;
+
         /// <summary>While open, the mod's world hotkeys belong to the menu.</summary>
         internal static bool IsOpen => Navigator.IsOpen;
+
+        /// <summary>
+        /// True while the game must not see any input: the menu is open, or a pad button that
+        /// closed it has not been let go yet.
+        /// </summary>
+        internal static bool BlocksGameInput => Navigator.IsOpen || _swallowPad != PadElement.None;
+
+        /// <summary>The pad elements the menu itself reads while it is open.</summary>
+        internal static bool UsesPadElement(PadElement element)
+        {
+            switch (element)
+            {
+                case PadElement.DPadUp:
+                case PadElement.DPadDown:
+                case PadElement.DPadLeft:
+                case PadElement.DPadRight:
+                case PadElement.A:
+                case PadElement.B:
+                    return true;
+                default:
+                    return false;
+            }
+        }
 
         internal static void Toggle()
         {
@@ -61,6 +97,9 @@ namespace CultAccess.UI
 
         internal static void Open()
         {
+            StickVertical.Reset();
+            StickHorizontal.Reset();
+
             var root = ConfigMenuTree.Root();
             Navigator.Open(root);
 
@@ -108,6 +147,9 @@ namespace CultAccess.UI
         {
             CuePreview.Tick();
 
+            if (_swallowPad != PadElement.None && !ControllerLayer.PadHeldOrReleasing(_swallowPad))
+                _swallowPad = PadElement.None;
+
             if (!Navigator.IsOpen) return;
 
             RunDueFocusPreview();
@@ -118,16 +160,34 @@ namespace CultAccess.UI
                 return;
             }
 
-            if (Input.Keys.Down(KeyCode.UpArrow)) MoveFocus(-1);
-            else if (Input.Keys.Down(KeyCode.DownArrow)) MoveFocus(1);
-            else if (Input.Keys.Down(KeyCode.Home)) MoveFocusTo(0);
-            else if (Input.Keys.Down(KeyCode.End)) MoveFocusTo(Navigator.Page.Items.Count - 1);
-            else if (Input.Keys.Down(KeyCode.LeftArrow)) AdjustFocus(-1);
-            else if (Input.Keys.Down(KeyCode.RightArrow)) AdjustFocus(1);
-            else if (Input.Keys.Down(KeyCode.Return) || Input.Keys.Down(KeyCode.KeypadEnter))
+            // Read every frame, before any branch below can skip them, so a push is seen
+            // the frame it happens. Up the stick reads positive, and up the list is back.
+            var stickMove = -StickVertical.Step(ControllerLayer.StickAxis(horizontal: false));
+            var stickAdjust = StickHorizontal.Step(ControllerLayer.StickAxis(horizontal: true));
+
+            if (Pressed(KeyCode.UpArrow, KeyCode.W, PadElement.DPadUp) || stickMove < 0)
+                MoveFocus(-1);
+            else if (Pressed(KeyCode.DownArrow, KeyCode.S, PadElement.DPadDown) || stickMove > 0)
+                MoveFocus(1);
+            else if (Keys.Down(KeyCode.Home)) MoveFocusTo(0);
+            else if (Keys.Down(KeyCode.End)) MoveFocusTo(Navigator.Page.Items.Count - 1);
+            else if (Pressed(KeyCode.LeftArrow, KeyCode.A, PadElement.DPadLeft) || stickAdjust < 0)
+                AdjustFocus(-1);
+            else if (Pressed(KeyCode.RightArrow, KeyCode.D, PadElement.DPadRight) || stickAdjust > 0)
+                AdjustFocus(1);
+            else if (Pressed(KeyCode.Return, KeyCode.KeypadEnter, PadElement.A))
                 ActivateFocus();
-            else if (Input.Keys.Down(KeyCode.Backspace)) GoBack();
+            else if (Keys.Down(KeyCode.Backspace))
+                GoBack();
+            else if (ControllerLayer.PadDown(PadElement.B))
+            {
+                GoBack();
+                if (!Navigator.IsOpen) _swallowPad = PadElement.B;
+            }
         }
+
+        private static bool Pressed(KeyCode key, KeyCode alternative, PadElement pad) =>
+            Keys.Down(key) || Keys.Down(alternative) || ControllerLayer.PadDown(pad);
 
         internal static void Shutdown()
         {
@@ -230,14 +290,16 @@ namespace CultAccess.UI
                 return;
             }
 
-            if (Input.Keys.Down(KeyCode.Escape))
+            // B cancels too: a pad player who opened a key row by accident would otherwise be
+            // stuck until they reached for the keyboard.
+            if (Keys.Down(KeyCode.Escape) || ControllerLayer.PadDown(PadElement.B))
             {
                 _capturing = null;
                 Speaker.Say(Strings.Get("config.key_cancelled"), SpeechPriority.Now);
                 return;
             }
 
-            if (Input.Keys.Down(KeyCode.Delete))
+            if (Keys.Down(KeyCode.Delete))
             {
                 _capturing = null;
                 item.SetKey(0);
@@ -245,7 +307,7 @@ namespace CultAccess.UI
                 return;
             }
 
-            var pressed = Input.Keys.FirstDown();
+            var pressed = Keys.FirstDown();
             if (pressed == KeyCode.None) return;
 
             _capturing = null;

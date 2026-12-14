@@ -70,9 +70,11 @@ namespace CultAccess.Localization
                 { "config.currently_silent", "currently silent, because a switch above it is off" },
                 {
                     "config.controls",
-                    "Up and down move. Left and right change a value. Enter opens a section or runs " +
-                    "an action. Backspace goes back, and closes the menu from the top. {0} closes " +
-                    "it from anywhere. The game keeps running, so open this when you are safe."
+                    "Up and down move, and left and right change a value: arrow keys, W A S D, the " +
+                    "D-pad or the left stick. Enter or A opens a section or runs an action. " +
+                    "Backspace or B goes back, and closes the menu from the top. {0} closes it " +
+                    "from anywhere. The game keeps running but the Lamb can't move while this is " +
+                    "open, so open it when you are safe."
                 },
 
                 // Settings menu: the top-level sections.
