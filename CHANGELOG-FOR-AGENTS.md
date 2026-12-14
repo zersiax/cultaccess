@@ -21,6 +21,19 @@ particular is written from the game's code alone.
 
 ### Added
 
+- **Accessibility Mod Manager listing.** Published to the catalog at zersiax/accessibility-mods
+  as game `cult-of-the-lamb`, stable channel, asset `CultAccess-v0.3.2-amm.zip` on the v0.3.2
+  GitHub release. `scripts/package-amm.ps1` builds it from the tester zip, so both downloads
+  carry the same bytes. The manager's built-in BepInEx install cannot be used: the generic
+  BepInEx leaves the mod mute, and BepInExPack_CultOfTheLamb nests its files one folder down
+  in its zip, which the manager's zip step cannot strip. So a pre-install script,
+  `packaging/amm/install-bepinex.ps1`, does what the tester installer does with a pinned
+  download (5.4.2101, SHA-256 checked before anything changes): nothing if the right BepInEx
+  is there, otherwise move the old loader aside, copy the pack in, verify, and restore on
+  failure. Tested outside the manager on a fresh folder, a repeat run, a copy of the real
+  install and a generic-entrypoint install with another mod present (replaced, other mod
+  kept), and refuses a hash mismatch leaving the folder byte-identical. Not yet run by the
+  manager itself.
 - **Follower actions.** What nearby followers visibly do, for immersion first: leisure and
   play (reading, sunbathing, aerobics, meditating, the flute, poetry, dancing, knucklebones,
   fishing, snow angels and snowballs), conversations with the other follower's name ("Bob is
