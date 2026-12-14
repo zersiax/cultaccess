@@ -72,6 +72,7 @@ None of this is tested yet. Woolhaven only opens up well into the game, so it's 
 * Walking directions keep quiet while the pause menu or the inventory is open.
 * Achievements actually read now: name, whether you've got it, and what it's for. Hidden ones stay hidden until you get them, same as on screen.
 * The Comic and Discord buttons on the main menu, and Report a bug in the pause menu, have names.
+* The F1 help had the controller's D-pad the wrong way round. Up and down step through targets, left and right change the filter, and now it says so.
 * The pause menu stopped reading out a random ten-digit number every time you open it. That's the run's seed. F8 still reads it, labelled.
 * Opening the inventory tells you what's in each section and which ones are empty, instead of a jumble of headings.
 * Cooked meals are called what the cooking menu calls them. Basic Berry Bowl, not MEAL BERRIES, and objectives too.

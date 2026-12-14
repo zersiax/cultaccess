@@ -86,14 +86,14 @@ namespace CultAccess
                 "It is the only button this game leaves free, so everything is a chord with " +
                 "it. While it is held the game does not see the other buttons, so nothing " +
                 "fires twice, and the left stick still walks you. " +
-                "D-pad up and down step the target filter; left and right step through the " +
-                "targets in it. A starts and stops guidance, left stick click is autowalk, " +
+                "D-pad up and down step through the targets in the current filter; left and " +
+                "right change the filter. A starts and stops guidance, left stick click is autowalk, " +
                 "right shoulder repeats the direction, left shoulder re-scans. " +
                 "B lists the enemies, X points the beacon at the next one, Y is where am I, " +
                 "right trigger repeats the last thing said, right stick click stops it. " +
                 "Back is this help, Start is the settings menu. " +
                 "When a fight starts the target filter moves to the enemies by itself and " +
-                "moves back when the room is clear, so in combat left and right are already " +
+                "moves back when the room is clear, so in combat up and down are already " +
                 "stepping enemies and landing on one points the beacon at it. Every one of " +
                 "these can be moved in the ControllerLayer section of the config file.",
 

@@ -124,7 +124,7 @@ particular is written from the game's code alone.
   to playing with the mod: every key, getting around, fighting, the cult, menus, building,
   minigames, Woolhaven, the settings menu and what to do when something goes wrong. Checked
   against the code while writing; the old README had the controller D-pad the wrong way round
-  since 0.2.0, and the manual has it right (the in-game F1 help still has it backwards). The
+  since 0.2.0, and the manual has it right. The
   developer material (building from source, hooks, cue design, workarounds, roadmap) moved to
   `DEVELOPER-NOTES.md`, unchanged.
 - **`TESTING.txt` is gone**, from the package and the repository, along with every pointer to
@@ -173,6 +173,11 @@ particular is written from the game's code alone.
 
 ### Fixed
 
+- **The D-pad described backwards.** Since 0.2.0 up and down step targets and left and right
+  step filters (`Plugin.cs` binds `PreviousTarget` to `DPadUp`, `PreviousCategory` to
+  `DPadLeft`), but the F1 help's controller section and the `FocusEnemiesInCombat` config
+  description still said the reverse. Both now match the bindings. Wording only; shipped as an
+  amendment to the 0.3.2 release, without a version bump.
 - **The game crashed on quit.** `SoundBank.Shutdown` released the mod's FMOD sounds from the
   plugin's `OnDestroy`, which runs after the game's `RuntimeManager` has already released the
   FMOD system and every sound with it; releasing them again touched freed memory. Unity's crash

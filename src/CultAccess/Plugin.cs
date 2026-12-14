@@ -465,7 +465,7 @@ namespace CultAccess
             FocusEnemiesInCombat = Config.Bind("ControllerLayer", "FocusEnemiesInCombat", true,
                 "When a fight starts, point the target list at the enemies filter, and put it " +
                 "back when the room is clear. This is what lets the d-pad mean the same thing " +
-                "all the time: left and right step the current filter, and during combat that " +
+                "all the time: up and down step through the current filter, and during combat that " +
                 "filter is already the enemies. Stepping onto an enemy also points the beacon " +
                 "at it. You can still change filter mid-fight; nothing is locked.");
 
