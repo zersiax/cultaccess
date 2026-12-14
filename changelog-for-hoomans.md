@@ -2,10 +2,6 @@
 
 What is this world coming to that we split these up. Anyway:
 
-## Unreleased
-
-* The mod's settings menu works with W A S D and the controller now, not just the arrow keys. D-pad or left stick to move and change values, A to pick, B to go back. While it's open the Lamb stands still, so you're not wandering off while you fiddle with settings. The game still doesn't pause, so be somewhere safe.
-
 ## 0.3.2
 
 ### Screen readers
@@ -89,6 +85,7 @@ None of this is tested yet. Woolhaven only opens up well into the game, so it's 
 
 ### Other stuff
 
+* The mod's settings menu works with W A S D and the controller now, not just the arrow keys. D-pad or left stick to move and change values, A to pick, B to go back. While it's open the Lamb stands still, so you're not wandering off while you fiddle with settings. The game still doesn't pause, so be somewhere safe.
 * Autowalk mutes the pathfinder beacon while it's walking you, since it's doing the steering anyway. Enemy beeps keep going.
 * A gibberish placeholder ("asdasdasd...") stopped getting read out when a room loads.
 * Flickering fire in the intro isn't listed as a character anymore.
