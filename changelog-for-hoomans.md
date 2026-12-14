@@ -12,14 +12,12 @@ What is this world coming to that we split these up. Anyway:
 
 ### What your followers are up to
 
-Not tested yet, so tell me if it gets chatty.
-
-* Followers near you get described as they do stuff: reading, sunbathing, dancing, playing knucklebones, chatting ("Bob is arguing with Ann"), eating, praying, snoring, and getting into trouble like throwing up or wrecking a building.
+* Followers near you get described as they do stuff: reading, sunbathing, dancing, playing knucklebones, chatting ("Bob is arguing with Ann"), eating, praying, snoring, and getting into trouble like throwing up or wrecking a building. This aids you in deciding who's just a screw-up, and who's deliberately screwing you over. Different screws call for different screwdrivers.
 * Walk up to someone who's already busy and you hear what they're up to.
-* You also hear how they react to stuff, like "Bob reacts to a body, laughing." That's how you spot their traits. That includes how they feel right after doing something, like being embarrassed after pooping in the open.
+* You also hear how they react to stuff, like "Bob reacts to a body, laughing." That's how you spot their traits. That includes how they feel right after doing something, like being embarrassed after pooping in the open. Like they should be, insignificant little whelplings.
 * Lots of these make a sound in the game, so you'll learn what the sounds mean as you go.
 * New friends, lovers and enemies get announced.
-* Work and chores are left out, because that would never stop.
+* Work and chores are left out, because that would never stop. Unless you never have your followers do chores, in which case what are you doing with your life?
 * F2, Speech: turn it off, or change how close a follower has to be. Default is 10 metres.
 
 ### Fishing
@@ -33,7 +31,7 @@ Not tested yet, so tell me if it gets chatty.
 
 None of this is tested yet. Woolhaven only opens up well into the game, so it's all written from the game's code. Logs very welcome.
 
-* Animals: walking up to one tells you if it's starving, injured, feral or stinky. Their command wheel talks now. It was completely silent before.
+* Animals: walking up to one tells you if it's starving, injured, feral or stinky. Their command wheel talks now. 
 * Ranch menus read each animal: name, level, hunger, adoration, age, what it gives you, and whether it's over the ranch's limit.
 * F3 tells you the season, the day, how bad winter is, and when the next blizzard hits. Winter starting and blizzards ending get announced.
 * You hear when the furnace runs dry, because that's when followers get cold and stop working. Warmth only gets read in winter now, same as on screen.
@@ -60,15 +58,15 @@ None of this is tested yet. Woolhaven only opens up well into the game, so it's 
 
 * On the walk to be sacrificed, the beacon follows the route even if you looked at one of the procession folks first.
 * Exits stopped claiming they can't be reached, and the pathfinder stopped bouncing you back and forth in front of doorways.
-* The One Who Waits is guided to as the walk-up conversation it is, instead of a greyed-out E prompt, and the route to him no longer loops.
+* There was some tomfoolery around the very first "The One who Waits" route that could cause the pathfinder to send you in circles there. It's pretty much a straight shot so you shouldn't need it there but if ou do, it behaves better now. Sent it to get re-educated and everything.
 * The rebirth animation tells you controls are locked for a few seconds, and when you have them back.
 * The dodge lesson and the chest both wait for a button and only show you a picture of it. They now say which key, your key, not the default.
 * In the first fight, enemy distances are measured from you instead of from where the prisoner was standing, and leftovers from earlier rooms don't count as enemies anymore.
 
-### Fixes from your logs
+### Squashed bugs
 
 * The game crashed every time you quit, which is why quitting took so long. The mod tried to clean up its sounds after the game had already thrown them away. Fixed.
-* If autowalk gave two directions in a row, they could wipe out something else the mod had lined up to say. That's how the first follower action got lost. Fixed.
+* We try to be a bit smarter with what speech gets queued and what speech gets interrupted. 
 * The tutorial kept telling you to indoctrinate your new follower long after you had. It only says that now while somebody is actually waiting.
 * Settings that pick from a list read their value once instead of three times. Sliders read the number the game shows, instead of a made-up percentage next to it.
 * Walking directions keep quiet while the pause menu or the inventory is open.
@@ -100,9 +98,9 @@ None of this is tested yet. Woolhaven only opens up well into the game, so it's 
 
 * Autowalk now works during the opening walk to be sacrificed.
 * If the pathfinder cannot reach something, its explanation is no longer cut off by
-  "Autowalk on." Autowalk stays off until there is a route.
+"Autowalk on." Autowalk stays off until there is a route.
 * Taking the stick, pausing, or entering an animation releases autowalk's movement
-  immediately.
+immediately.
 
 ## 0.2.2
 

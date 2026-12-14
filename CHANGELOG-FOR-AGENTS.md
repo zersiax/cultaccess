@@ -12,7 +12,7 @@ on, each release states its own.
 
 ---
 
-## [0.3.2] — 2026-12-12
+## [0.3.2] — 2026-12-14
 
 0.3.1 was not published either. This adds fishing, two menu fixes and the first large pass of
 spoken text through the translation catalogue. Game version: **Cult of the Lamb 1.5.26.1060**
@@ -107,6 +107,17 @@ particular is written from the game's code alone.
 
 ### Changed
 
+- **The README is the player's manual.** Rewritten by Florian's direction as an informal guide
+  to playing with the mod: every key, getting around, fighting, the cult, menus, building,
+  minigames, Woolhaven, the settings menu and what to do when something goes wrong. Checked
+  against the code while writing; the old README had the controller D-pad the wrong way round
+  since 0.2.0, and the manual has it right (the in-game F1 help still has it backwards). The
+  developer material (building from source, hooks, cue design, workarounds, roadmap) moved to
+  `DEVELOPER-NOTES.md`, unchanged.
+- **`TESTING.txt` is gone**, from the package and the repository, along with every pointer to
+  it. `INSTALL.txt` now says what to do when the mod is silent: check for
+  `BepInEx\LogOutput.log`, and send it.
+- **The changelogs are renamed** `CHANGELOG-FOR-AGENTS.md` and `changelog-for-hoomans.md`.
 - **Speech goes through Prism.** `Speech/PrismProvider` replaces `TolkProvider` and
   `NvdaProvider`. It calls Prism's C API (cdecl, UTF-8, `prism_init(NULL)`, then
   `prism_registry_create_best`, which takes the running screen reader and falls back to a

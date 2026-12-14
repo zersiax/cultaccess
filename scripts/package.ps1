@@ -99,9 +99,9 @@ foreach ($doc in @('LICENSE', 'THIRD_PARTY_NOTICES.md')) {
     Copy-Item $path -Destination $stage -Force
 }
 
-# changelog_for_hoomans.md is the one a player reads. CHANGELOG.md is the full
+# changelog-for-hoomans.md is the one a player reads. CHANGELOG-FOR-AGENTS.md is the full
 # Keep a Changelog record and ships alongside it for anyone who wants the detail.
-foreach ($doc in @('changelog_for_hoomans.md', 'CHANGELOG.md', 'README.md')) {
+foreach ($doc in @('changelog-for-hoomans.md', 'CHANGELOG-FOR-AGENTS.md', 'README.md')) {
     $path = Join-Path $root $doc
     if (Test-Path $path) { Copy-Item $path -Destination $stage -Force }
     else { Write-Host "Note: $doc not found, packaging without it." }
@@ -115,7 +115,6 @@ $installerDir = Join-Path $stage 'installer'
 New-Item -ItemType Directory -Path $installerDir -Force | Out-Null
 Copy-Item (Join-Path $root 'packaging\installer\*.ps1') -Destination $installerDir -Force
 Copy-Item (Join-Path $root 'packaging\INSTALL.txt') -Destination $stage -Force
-Copy-Item (Join-Path $root 'packaging\TESTING.txt') -Destination $stage -Force
 
 $zip = Join-Path $root "dist\CultAccess-tester-$Version.zip"
 if (Test-Path $zip) { Remove-Item $zip -Force }

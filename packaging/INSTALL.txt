@@ -1,10 +1,11 @@
 CultAccess - installation
 =========================
 
-A screen reader accessibility mod for Cult of the Lamb (Steam, version 1.5.25.1049).
+A screen reader accessibility mod for Cult of the Lamb (Steam, version 1.5.26.1060).
 
-This is a TEST build. It is not finished software, and some features listed in
-TESTING.txt have never been confirmed by anyone but the author.
+This is a test build. It is not finished software, and some features have never
+been confirmed by anyone but the author. README.md is the manual: every key, and
+how to play.
 
 
 WHAT YOU NEED
@@ -72,9 +73,12 @@ that contains "Cult Of The Lamb.exe".
 WHAT IS IN THIS FOLDER
 ----------------------
 
-  Install CultAccess.cmd   the only file you need to run
-  INSTALL.txt              this file
-  TESTING.txt              what to test and what to send back
+  Install CultAccess.cmd     the only file you need to run
+  INSTALL.txt                this file
+  README.md                  the manual: every key, and how to play
+  changelog-for-hoomans.md   what changed, in short
+  CHANGELOG-FOR-AGENTS.md    what changed, in full technical detail
+  LICENSE, THIRD_PARTY_NOTICES.md   licences
   installer\               scripts the installer uses; you can ignore these
   plugins\                 the mod itself, copied in for you by the installer
 
@@ -122,7 +126,10 @@ Within a few seconds of the game starting you should hear:
 With another screen reader you hear its name instead of NVDA. With no screen reader
 running, a Windows voice says it, naming SAPI or OneCore.
 
-If you hear nothing at all, see TESTING.txt.
+If you hear nothing at all, look for  <game folder>\BepInEx\LogOutput.log.
+If it is not there, BepInEx did not start: run the installer again. If it is
+there, include it when you report the problem. It is overwritten every time the
+game starts, so copy it somewhere first.
 
 
 WHY BEPINEX IS DOWNLOADED RATHER THAN INCLUDED
